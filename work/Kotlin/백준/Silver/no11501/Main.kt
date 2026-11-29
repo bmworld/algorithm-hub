@@ -55,46 +55,49 @@ fun w(
 
 const val NL = 10
 const val MAX_LEN = 1_000_000
-const val SEP = MAX_LEN * 10
 fun main() {
 
-  val preSum = LongArray(MAX_LEN + 1)
-
+  val chart = IntArray(MAX_LEN + 1)
   repeat(i()) {
     val n = i()
 
-    var ans = 0L
     var r = 0
     var top = 0
-
     repeat(n) { i ->
       val pos = i + 1
-      val p = i()
-      preSum[pos] = preSum[i] + p
-      if (p > top) {
-        top = p
-        r = pos
+      chart[pos] = i().also {
+        if (it > top) {
+          top = it
+          r = pos
+        }
       }
     }
 
+    var ans = 0L
+
     var l = 0
     while (l < r) {
-      ans += top.toLong() * (r - l) - (preSum[r] - preSum[l])
+      var sl = 0L
+      val cnt = r - l
+      repeat(cnt) {
+        sl += chart[l + 1 + it]
+      }
+      ans += top.toLong() * cnt - sl
 
-      var top2 = 0
-      var nr = r
+      var nxt = 0
+      var nr = 0
       repeat(n - r) {
         val pos = r + 1 + it
-        val p = (preSum[pos] - preSum[pos - 1]).toInt()
-        if (p in top2..top) {
-          top2 = p
+        val p = chart[pos]
+        if (p in nxt..top) {
+          nxt = p
           nr = pos
         }
       }
 
       l = r
       r = nr
-      top = top2
+      top = nxt
     }
 
     w(ans)
