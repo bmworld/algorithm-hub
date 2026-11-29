@@ -2,6 +2,7 @@ package 백준.Silver.no11501
 
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
+import java.util.PriorityQueue
 
 const val IBS = 1 shl 20
 const val OBS = 1 shl 4
@@ -54,40 +55,43 @@ fun w(
 }
 
 const val NL = 10
-const val MAX = 10_000
+const val EMPTY = -1
+const val MAX_LEN = 1_000_000
+const val SEP = MAX_LEN * 10
 fun main() {
+
+  val preSum = LongArray(MAX_LEN + 1)
+  val pq = PriorityQueue<Long>(reverseOrder())
 
   repeat(i()) {
     val N = i()
-    var max = 0
-    var min = MAX
 
-    val ch = BooleanArray(N)
-    val price = IntArray(N)
-    val posByPrice = Array(MAX + 1) { mutableListOf<Int>() }
-    repeat(N) { i ->
-      val p = i()
-      price[i] = p
-      posByPrice[p].add(i)
-      if (p > max) max = p
-      if (p < min) min = p
+    preSum[0] = i().toLong().also { pq.add(it * SEP + N - 0) }
+    repeat(N - 1) { i ->
+      val pos = i + 1
+      preSum[pos] = preSum[i] + i().toLong().also { pq.add(it * SEP + N - pos) }
     }
 
     var ans = 0L
-    repeat(max - min + 1) {
-      val p1 = max - it
-      for (i in posByPrice[p1]) if (!ch[i]) {
-        ch[i] = true
-        for (j in i - 1 downTo 0) {
-          val p2 = price[j]
-          if (p2 >= p1) break
-          ch[j] = true
-          ans += p1 - p2
-        }
-      }
+    var top = EMPTY
+    while (pq.isNotEmpty()) {
+      val e = pq.poll()
+      val p = e / SEP
+      val pos = N - (e % SEP).toInt()
+      if (pos <= top) continue
+
+      ans +=
+        if (top == EMPTY) p * (pos + 1) - preSum[pos]
+        else p * (pos - top) - (preSum[pos] - preSum[top])
+
+      if (pos == N - 1) break
+      else top = pos
     }
+
     w(ans)
     O.write(NL)
+
+    pq.clear()
   }
   O.flush()
 }
