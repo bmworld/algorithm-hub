@@ -3,8 +3,8 @@ package 백준.Silver.no11501
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 20
-const val OBS = 1 shl 4
+const val IBS = 1 shl 19
+const val OBS = 1 shl 5
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
@@ -81,7 +81,7 @@ fun main() {
 
     var l = 0
     while (l < r) {
-      ans += top * (r - l) - (preSum[r] - preSum[l])
+      ans += top.toLong() * (r - l) - (preSum[r] - preSum[l])
 
       var top2 = 0
       var nr = r
