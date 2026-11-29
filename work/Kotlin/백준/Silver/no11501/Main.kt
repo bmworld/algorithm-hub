@@ -2,7 +2,6 @@ package 백준.Silver.no11501
 
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
-import java.util.PriorityQueue
 
 const val IBS = 1 shl 20
 const val OBS = 1 shl 4
@@ -55,43 +54,52 @@ fun w(
 }
 
 const val NL = 10
-const val EMPTY = -1
 const val MAX_LEN = 1_000_000
 const val SEP = MAX_LEN * 10
 fun main() {
 
   val preSum = LongArray(MAX_LEN + 1)
-  val pq = PriorityQueue<Long>(reverseOrder())
 
   repeat(i()) {
-    val N = i()
-
-    preSum[0] = i().toLong().also { pq.add(it * SEP + N - 0) }
-    repeat(N - 1) { i ->
-      val pos = i + 1
-      preSum[pos] = preSum[i] + i().toLong().also { pq.add(it * SEP + N - pos) }
-    }
+    val n = i()
 
     var ans = 0L
-    var top = EMPTY
-    while (pq.isNotEmpty()) {
-      val e = pq.poll()
-      val p = e / SEP
-      val pos = N - (e % SEP).toInt()
-      if (pos <= top) continue
+    var r = 0
+    var top = 0
 
-      ans +=
-        if (top == EMPTY) p * (pos + 1) - preSum[pos]
-        else p * (pos - top) - (preSum[pos] - preSum[top])
+    val chart = IntArray(n + 1)
+    repeat(n) { i ->
+      val pos = i + 1
+      val p = i()
+      chart[pos] = p
+      preSum[pos] = preSum[i] + p
+      if (p > top) {
+        top = p
+        r = pos
+      }
+    }
 
-      if (pos == N - 1) break
-      else top = pos
+    var l = 0
+    while (l < r) {
+      ans += top * (r - l) - (preSum[r] - preSum[l])
+
+      var top2 = 0
+      var nr = r
+      for (pos in r + 1..n) {
+        val p = chart[pos]
+        if (p in top2..top) {
+          top2 = p
+          nr = pos
+        }
+      }
+
+      l = r
+      r = nr
+      top = top2
     }
 
     w(ans)
     O.write(NL)
-
-    pq.clear()
   }
   O.flush()
 }
