@@ -57,7 +57,7 @@ const val NL = 10
 const val MAX_LEN = 1_000_000
 fun main() {
 
-  val chart = IntArray(MAX_LEN + 1)
+  val chart = ShortArray(MAX_LEN + 1)
   repeat(i()) {
     val n = i()
 
@@ -75,7 +75,7 @@ fun main() {
           r = pos
           lSum = sum
         }
-      }
+      }.toShort()
     }
 
     var ans = 0L
@@ -93,7 +93,7 @@ fun main() {
         val p = chart[pos]
         sum += p
         if (p in nxt..top) {
-          nxt = p
+          nxt = p.toInt()
           nr = pos
           lSum = sum
         }
