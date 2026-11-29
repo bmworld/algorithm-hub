@@ -63,12 +63,17 @@ fun main() {
 
     var r = 0
     var top = 0
+    var lSum = 0L
+    var sum = 0L
     repeat(n) { i ->
       val pos = i + 1
-      chart[pos] = i().also {
+      val p = i()
+      sum += p
+      chart[pos] = p.also {
         if (it > top) {
           top = it
           r = pos
+          lSum = sum
         }
       }
     }
@@ -77,21 +82,20 @@ fun main() {
 
     var l = 0
     while (l < r) {
-      var sl = 0L
-      val cnt = r - l
-      repeat(cnt) {
-        sl += chart[l + 1 + it]
-      }
-      ans += top.toLong() * cnt - sl
+      ans += top.toLong() * (r - l) - lSum
 
       var nxt = 0
       var nr = 0
+      lSum = 0
+      sum = 0
       repeat(n - r) {
         val pos = r + 1 + it
         val p = chart[pos]
+        sum += p
         if (p in nxt..top) {
           nxt = p
           nr = pos
+          lSum = sum
         }
       }
 
