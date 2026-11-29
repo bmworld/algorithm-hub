@@ -67,11 +67,9 @@ fun main() {
     var r = 0
     var top = 0
 
-    val chart = IntArray(n + 1)
     repeat(n) { i ->
       val pos = i + 1
       val p = i()
-      chart[pos] = p
       preSum[pos] = preSum[i] + p
       if (p > top) {
         top = p
@@ -85,8 +83,9 @@ fun main() {
 
       var top2 = 0
       var nr = r
-      for (pos in r + 1..n) {
-        val p = chart[pos]
+      repeat(n - r) {
+        val pos = r + 1 + it
+        val p = (preSum[pos] - preSum[pos - 1]).toInt()
         if (p in top2..top) {
           top2 = p
           nr = pos
