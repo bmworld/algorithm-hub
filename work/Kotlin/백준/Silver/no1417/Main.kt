@@ -58,20 +58,17 @@ fun main() {
 
   val n = i()
   val cnts = IntArray(MAX_POLL + 1)
-  val a = i()
+  var cur = i()
   var max = 0
   repeat(n - 1) {
     val b = i()
-    for (poll in a..b) cnts[poll]++
+    for (poll in cur..b) cnts[poll]++
     if (b > max) max = b
   }
 
-  var cur = a
   var paid = 0
-  for (comp in max downTo a) {
+  for (comp in max downTo cur) {
     val cnt = cnts[comp]
-    if (cur > comp) break
-    if (cnt == 0) continue
     val needed = comp - cur + 1
     if (needed <= cnt) {
       paid += needed
@@ -80,6 +77,7 @@ fun main() {
 
     paid += cnt
     cur += cnt
+    if (cur >= comp) break
   }
 
   w(paid)
