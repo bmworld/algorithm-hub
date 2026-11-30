@@ -41,7 +41,6 @@ fun isLand(): Boolean {
     W, L -> break
     else -> continue
   }
-
   return b != W
 }
 
@@ -70,47 +69,49 @@ const val POS_SEP = 100
 val dr = intArrayOf(0, 1, 0, -1)
 val dc = intArrayOf(1, 0, -1, 0)
 fun main() {
+  var ans = 0
 
   val R = i()
   val C = i()
   fun pos(r: Int, c: Int): Int = r * C + c
-  val lands = IntArray(R * C)
-  var landCnt = 0
-  val map = BooleanArray(R * C) { i -> isLand().also { if (it) lands[landCnt++] = i } }
+  val cnds = IntArray(R * C)
+  var cndSize = 0
+  val land = BooleanArray(R * C) { i -> isLand().also { if (it) cnds[cndSize++] = i } }
 
-  var ans = 0
-
-  val q = IntArray(landCnt)
+  val q = IntArray(cndSize)
   val ch = IntArray(R * C) { EMPTY }
 
-  repeat(landCnt) { i ->
-    val x = lands[i]
-    val r = x / C
-    val c = x % C
+  repeat(cndSize) { trsctn ->
+    val p = cnds[trsctn]
+    val r = p / C
+    val c = p % C
+
     var qh = 0
     var qt = 0
     q[qt++] = r * POS_SEP + c
-    ch[pos(r, c)] = i
+    ch[p] = trsctn
 
     var dist = 0
     while (qh < qt) {
-      val r1c1 = q[qh++]
-      val r1 = r1c1 / POS_SEP
-      val c1 = r1c1 % POS_SEP
-      var found = false
-      repeat(4) { j ->
-        val r2 = r1 + dr[j]
-        val c2 = c1 + dc[j]
-        if (r2 !in 0 until R || c2 !in 0 until C) return@repeat
-        val p2 = pos(r2, c2)
-        if (!map[p2] || ch[p2] == i) return@repeat
-        ch[p2] = i
-        q[qt++] = r2 * POS_SEP + c2
-        if (!found) found = true
+      val sizeByDist = qt - qh
+      repeat(sizeByDist) {
+        val r1c1 = q[qh++]
+        val r1 = r1c1 / POS_SEP
+        val c1 = r1c1 % POS_SEP
+        repeat(4) { j ->
+          val r2 = r1 + dr[j]
+          val c2 = c1 + dc[j]
+          if (r2 !in 0 until R || c2 !in 0 until C) return@repeat
+          val p2 = pos(r2, c2)
+          if (!land[p2] || ch[p2] == trsctn) return@repeat
+          ch[p2] = trsctn
+          q[qt++] = r2 * POS_SEP + c2
+        }
       }
-      
-      if (found && dist++ > ans) ans = dist
+      if (qh < qt) dist++
     }
+
+    if (dist > ans) ans = dist
   }
 
   w(ans)
