@@ -89,7 +89,10 @@ fun main() {
   val ch = BooleanArray(R * C)
 
   repeat(landCnt) { i ->
-    val p = lands[i]
+    val x = lands[i]
+    val r = x / C
+    val c = x % C
+    val p = pos(r, c)
     var qh = 0
     var qt = 0
     ch[p] = true
