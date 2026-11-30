@@ -35,14 +35,14 @@ fun i(): Int {
   return s * v
 }
 
-fun s(): Int {
+fun isLand(): Boolean {
   var b: Byte
   while (r().also { b = it } >= 10) when (b) {
     W, L -> break
     else -> continue
   }
 
-  return if (b == W) WTR else 0
+  return b != W
 }
 
 const val WS = 10
@@ -65,9 +65,8 @@ fun w(
 
 const val W: Byte = 87
 const val L: Byte = 76
-const val WTR = Int.MAX_VALUE
+const val EMPTY = -1
 const val POS_SEP = 100
-const val DIST_SEP = POS_SEP * 100
 val dr = intArrayOf(0, 1, 0, -1)
 val dc = intArrayOf(1, 0, -1, 0)
 fun main() {
@@ -77,46 +76,41 @@ fun main() {
   fun pos(r: Int, c: Int): Int = r * C + c
   val lands = IntArray(R * C)
   var landCnt = 0
-  val map = IntArray(R * C) { i ->
-    val x = s()
-    if (x != WTR) lands[landCnt++] = i
-    x
-  }
+  val map = BooleanArray(R * C) { i -> isLand().also { if (it) lands[landCnt++] = i } }
 
   var ans = 0
 
   val q = IntArray(landCnt)
-  val ch = BooleanArray(R * C)
+  val ch = IntArray(R * C) { EMPTY }
 
   repeat(landCnt) { i ->
     val x = lands[i]
     val r = x / C
     val c = x % C
-    val p = pos(r, c)
     var qh = 0
     var qt = 0
-    ch[p] = true
     q[qt++] = r * POS_SEP + c
+    ch[pos(r, c)] = i
 
+    var dist = 0
     while (qh < qt) {
-      val d1r1c1 = q[qh++]
-      val d1 = d1r1c1 / DIST_SEP
-      val r1c1 = d1r1c1 % DIST_SEP
+      val r1c1 = q[qh++]
       val r1 = r1c1 / POS_SEP
       val c1 = r1c1 % POS_SEP
+      var found = false
       repeat(4) { j ->
         val r2 = r1 + dr[j]
         val c2 = c1 + dc[j]
         if (r2 !in 0 until R || c2 !in 0 until C) return@repeat
         val p2 = pos(r2, c2)
-        if (map[p2] == WTR || ch[p2]) return@repeat
-        val nxt = d1 + 1
-        ch[p2] = true
-        q[qt++] = nxt * DIST_SEP + r2 * POS_SEP + c2
-        if (nxt > ans) ans = nxt
+        if (!map[p2] || ch[p2] == i) return@repeat
+        ch[p2] = i
+        q[qt++] = r2 * POS_SEP + c2
+        if (!found) found = true
       }
+      
+      if (found && dist++ > ans) ans = dist
     }
-    repeat(R) { r -> repeat(C) { c -> ch[pos(r, c)] = false } }
   }
 
   w(ans)
