@@ -3,7 +3,7 @@ package 백준.Gold.no2589
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 11
+const val IBS = 1 shl 14
 const val OBS = 1 shl 4
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -96,7 +96,7 @@ fun main() {
     var qh = 0
     var qt = 0
     ch[p] = true
-    q[qt++] = p
+    q[qt++] = r * POS_SEP + c
 
     while (qh < qt) {
       val d1r1c1 = q[qh++]
@@ -109,19 +109,16 @@ fun main() {
         val c2 = c1 + dc[j]
         if (r2 !in 0 until R || c2 !in 0 until C) return@repeat
         val p2 = pos(r2, c2)
-        val nxt = d1 + 1
         if (map[p2] == WTR || ch[p2]) return@repeat
+        val nxt = d1 + 1
         ch[p2] = true
         q[qt++] = nxt * DIST_SEP + r2 * POS_SEP + c2
         if (nxt > ans) ans = nxt
       }
     }
-
     repeat(R) { r -> repeat(C) { c -> ch[pos(r, c)] = false } }
   }
 
   w(ans)
   O.flush()
 }
-
-//        println("$r1, $c1 ($d1) -> $r2, $c2 ($nxt)")
