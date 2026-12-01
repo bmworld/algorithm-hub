@@ -55,55 +55,91 @@ fun w(
 
 const val A = 65
 const val NL: Byte = 10
-const val MAX_LEN = 8
 const val EMPTY = -1
+const val MAX_R = 8
 const val ALPH_CNT = 26
 fun main() {
 
   val N = i()
-  var maxLen = 0
-  val mapper = IntArray(ALPH_CNT) { EMPTY }
-  val words = Array(N) {
-    var len = 0
-    var b: Byte
-    val word = IntArray(MAX_LEN) { EMPTY }
-    while (r().also { b = it } >= NL) {
-      if (b == NL) break
-      word[len++] = b - A
+  var R = 0
+  val C = ALPH_CNT
+  val seen = BooleanArray(C)
+  val cnds = IntArray(C)
+  val cnter = IntArray(MAX_R * C)
+  var cndCnt = 0
+  fun pos(r: Int, c: Int): Int = r * C + c
+  fun addCnt(r: Int, c: Int) {
+    cnter[pos(r, c)]++
+    if (!seen[c]) {
+      seen[c] = true
+      cnds[cndCnt++] = c
     }
-    if (len > maxLen) maxLen = len
+  }
 
-    repeat(len / 2) { l ->
+  val words = Array(N) {
+    val word = IntArray(MAX_R) { EMPTY }
+    var b: Byte
+    var len = 0
+    while (r().also { b = it } >= A) word[len++] = b - A
+    if (len > R) R = len
+    repeat((len + 1) / 2) { l ->
       val r = len - (l + 1)
-      val tmp = word[l]
-      word[l] = word[r]
-      word[r] = tmp
+      if (l == r) addCnt(l, word[l])
+      else {
+        val lc = word[l]
+        val rc = word[r]
+        word[l] = rc
+        word[r] = lc
+        addCnt(l, rc)
+        addCnt(r, lc)
+      }
     }
 
     word
   }
 
-  var x = 9
-  for (digit in maxLen - 1 downTo 0) {
-    val cnter = IntArray(ALPH_CNT)
-    var maxCnt = 0
-    for (word in words) {
-      val c = word[digit]
-      if (c != EMPTY && mapper[c] == EMPTY) maxCnt = maxOf(maxCnt, ++cnter[c])
+  var d = 9
+  val cndsToNum = IntArray(cndCnt)
+  val mapper = IntArray(C) { EMPTY }
+
+  repeat(cndCnt) {
+    var max = 0
+    var winner = 0
+
+    repeat(cndCnt) { i ->
+      val c = cnds[i]
+      var acc = 0
+      for (w in words) {
+        var num = 0
+        for (j in w.size - 1 downTo 0) {
+          val comp = w[j]
+          if (comp == EMPTY) continue
+          num = num * 10 + if (comp == c) d else 0
+        }
+        acc += num
+      }
+      cndsToNum[i] = acc
+      if (acc > max) {
+        max = acc
+        winner = i
+      }
     }
 
-    if (maxCnt > 0)
-      for (c in 0 until ALPH_CNT)
-        if (cnter[c] == maxCnt) mapper[c] = x--
+    var rmn = 0
+    repeat(cndCnt) { i ->
+      val c = cnds[i]
+      if (i == winner) mapper[c] = d-- else cnds[rmn++] = c
+    }
+
+    cndCnt = rmn
   }
 
   var ans = 0
   for (w in words) {
     var num = 0
-    for (i in MAX_LEN - 1 downTo 0) {
+    for (i in w.size - 1 downTo 0) {
       val c = w[i]
-      if (c == EMPTY) continue
-      num = num * 10 + mapper[c]
+      if (c != EMPTY) num = num * 10 + mapper[c]
     }
     ans += num
   }
@@ -112,4 +148,21 @@ fun main() {
   O.flush()
 }
 
-//      println("[$w] ${(c + A).toChar()} -> $c -> ${mapper[c]}")
+/**
+[IN]
+2
+KWQQR
+NPQEREP
+
+OUT
+9940131
+
+[IN]
+4
+KRRRT
+TQTQK
+MTK
+D
+[OUT]
+185349
+ */
