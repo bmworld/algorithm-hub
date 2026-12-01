@@ -54,14 +54,12 @@ fun w(
 }
 
 const val A = 65
-const val NL: Byte = 10
 const val EMPTY = -1
-const val MAX_R = 8
+const val MAX_LEN = 8
 const val ALPH_CNT = 26
 fun main() {
 
   val N = i()
-  var R = 0
   val C = ALPH_CNT
   val seen = BooleanArray(C)
   val cnds = IntArray(C)
@@ -75,26 +73,21 @@ fun main() {
     }
   }
 
-  val words = Array(N) {
-    val word = IntArray(MAX_R) { EMPTY }
+  val word = IntArray(MAX_LEN) { EMPTY }
+  repeat(N) {
     var b: Byte
     var len = 0
     while (r().also { b = it } >= A) word[len++] = b - A
-    if (len > R) R = len
     repeat((len + 1) / 2) { l ->
       val r = len - (l + 1)
       if (l == r) addCnt(l, word[l])
       else {
         val lc = word[l]
         val rc = word[r]
-        word[l] = rc
-        word[r] = lc
         addCnt(l, rc)
         addCnt(r, lc)
       }
     }
-
-    word
   }
 
   var ans = 0
@@ -110,9 +103,11 @@ fun main() {
     }
 
     var rmn = 0
-    repeat(cndCnt--) { i ->
+    repeat(cndCnt) { i ->
       if (i == winner) ans += max else cnds[rmn++] = cnds[i]
     }
+
+    if (--cndCnt <= 0) break
   }
 
   w(ans)
