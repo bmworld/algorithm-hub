@@ -65,11 +65,10 @@ fun main() {
   val C = ALPH_CNT
   val seen = BooleanArray(C)
   val cnds = IntArray(C)
-  val cnter = IntArray(MAX_R * C)
   var cndCnt = 0
-  fun pos(r: Int, c: Int): Int = r * C + c
+  val cnter = IntArray(C)
   fun addCnt(r: Int, c: Int) {
-    cnter[pos(r, c)]++
+    cnter[c] += pow(10, r)
     if (!seen[c]) {
       seen[c] = true
       cnds[cndCnt++] = c
@@ -98,27 +97,12 @@ fun main() {
     word
   }
 
-  var d = 9
-  val cndsToNum = IntArray(cndCnt)
-  val mapper = IntArray(C) { EMPTY }
-
-  repeat(cndCnt) {
+  var ans = 0
+  for (d in 9 downTo 1) {
     var max = 0
     var winner = 0
-
     repeat(cndCnt) { i ->
-      val c = cnds[i]
-      var acc = 0
-      for (w in words) {
-        var num = 0
-        for (j in w.size - 1 downTo 0) {
-          val comp = w[j]
-          if (comp == EMPTY) continue
-          num = num * 10 + if (comp == c) d else 0
-        }
-        acc += num
-      }
-      cndsToNum[i] = acc
+      val acc = cnter[cnds[i]] * d
       if (acc > max) {
         max = acc
         winner = i
@@ -126,26 +110,26 @@ fun main() {
     }
 
     var rmn = 0
-    repeat(cndCnt) { i ->
-      val c = cnds[i]
-      if (i == winner) mapper[c] = d-- else cnds[rmn++] = c
+    repeat(cndCnt--) { i ->
+      if (i == winner) ans += max else cnds[rmn++] = cnds[i]
     }
-
-    cndCnt = rmn
-  }
-
-  var ans = 0
-  for (w in words) {
-    var num = 0
-    for (i in w.size - 1 downTo 0) {
-      val c = w[i]
-      if (c != EMPTY) num = num * 10 + mapper[c]
-    }
-    ans += num
   }
 
   w(ans)
   O.flush()
+}
+
+fun pow(base: Int, exp: Int): Int {
+  var v = 1
+  var a = base
+  var b = exp
+  while (b > 0) {
+    if (b % 2 == 1) v *= a
+    a *= a
+    b /= 2
+  }
+
+  return v
 }
 
 /**
@@ -153,8 +137,7 @@ fun main() {
 2
 KWQQR
 NPQEREP
-
-OUT
+[OUT]
 9940131
 
 [IN]
