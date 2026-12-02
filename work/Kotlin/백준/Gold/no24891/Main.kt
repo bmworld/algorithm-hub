@@ -56,39 +56,36 @@ fun main() {
   qs(arr, 0, N - 1)
 
   var found = false
-  val ch = BooleanArray(N)
   val cnds = IntArray(L)
-  fun dfs(dep: Int) {
-    if (dep == L) {
 
-      var MABANGJIN = true
-      l@ for (r in 0..L - 2) {
-        val str = arr[cnds[r]]
-        for (c in r + 1 until L) if (str[c] != arr[cnds[c]][r]) {
-          MABANGJIN = false
-          break@l
-        }
-      }
-
-      if (MABANGJIN) found = true
+  fun dfs(r: Int, flag: Int) {
+    if (r == L) {
+      found = true
       return
     }
 
-    repeat(N) { i ->
-      if (found || ch[i]) return@repeat
-      ch[i] = true
-      cnds[dep] = i
-      dfs(dep + 1)
-      ch[i] = false
+    l@ for (i in 0 until N) {
+      if (found) return
+      val nxt = flag or (1 shl i)
+      if (flag == nxt) continue
+
+      val cnd = arr[i]
+      for (c in 0 until r)
+        if (cnd[c] != arr[cnds[c]][r]) continue@l
+
+      cnds[r] = i
+      dfs(r + 1, nxt)
     }
   }
 
-  dfs(0)
+  dfs(0, 0)
 
   if (found) repeat(L) {
     O.write(arr[cnds[it]].toByteArray())
     O.write(10)
-  } else O.write(NONE)
+  }
+  else O.write(NONE)
+
   O.flush()
 }
 
@@ -125,5 +122,3 @@ fun qs(
   qs(a, l, pl - 1)
   qs(a, pr + 1, r)
 }
-
-//          println(" $s1 (${s1[c]}) vs $s2(${s2[r]})")
