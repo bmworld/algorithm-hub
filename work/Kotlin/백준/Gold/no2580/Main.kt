@@ -30,10 +30,12 @@ fun i(): Int {
 }
 
 const val WS = 10
-val WB = ByteArray(WS)
+val WB = ByteArray(WS + 1)
 fun w(
-  num: Int
+  num: Int,
+  nl: Boolean
 ) {
+  WB[WS] = if (nl) 10 else 32
   var v = if (num >= 0) num
   else {
     O.write(45)
@@ -44,7 +46,7 @@ fun w(
     WB[pos--] = (v % 10 + 48).toByte()
     v /= 10
   } while (v > 0)
-  O.write(WB, ++pos, WS - pos)
+  O.write(WB, ++pos, WS - pos + 1)
 }
 
 const val N = 9
@@ -92,9 +94,8 @@ fun main() {
       done = true
       repeat(N) { r ->
         repeat(N) { c ->
-          w(arr[r * N + c])
+          w(arr[r * N + c], c == N - 1)
         }
-        O.write(10)
       }
       return
     }
