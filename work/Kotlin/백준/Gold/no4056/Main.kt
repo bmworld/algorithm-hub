@@ -59,15 +59,26 @@ fun main() {
   val cnds = IntArray(N * N)
   var found = false
 
-  fun check(x: Int, p: Int, ch: IntArray) {
-    val flag = 1 shl (x - 1)
+  fun mergeFlag(ch: IntArray, r: Int, c: Int, b: Int): Int {
+    val f1 = ch[r]
+    val f2 = ch[c] shr N
+    val f3 = ch[b] shr (2 * N)
+    return f1 or f2 or f3
+  }
+
+  fun check(x: Int, p: Int, ch: IntArray): Boolean {
     val r = p / N
     val c = p % N
     val b = (r / 3) * 3 + c / 3
 
+    val flag = 1 shl (x - 1)
+    val used = NUM_MASK and mergeFlag(ch, r, c, b)
+
     ch[r] = ch[r] or flag
     ch[c] = ch[c] or (flag shl N)
     ch[b] = ch[b] or (flag shl (2 * N))
+
+    return flag and used == 0
   }
 
   fun uncheck(x: Int, p: Int, ch: IntArray) {
@@ -93,31 +104,27 @@ fun main() {
       return
     }
 
-    var bestCndPos = EMPTY
+    var best = EMPTY
     var bestFlag = EMPTY
     var bestCnt = N + 1
 
     repeat(end - cur) { i ->
-
-      val compCndPos = cur + i
-      val pos = cnds[compCndPos]
+      val cndPos = cur + i
+      val pos = cnds[cndPos]
       val r = pos / N
       val c = pos % N
       val b = (r / 3) * 3 + c / 3
-      val rf = ch[r]
-      val cf = ch[c] shr N
-      val bf = ch[b] shr (2 * N)
-      val flag = NUM_MASK and (rf or cf or bf).inv()
+      val flag = NUM_MASK and mergeFlag(ch, r, c, b).inv()
       val cnt = flag.countOneBits()
 
-      if (cnt < bestCnt) {
-        bestCndPos = compCndPos
+      if (cnt < bestCnt || cnt == bestCnt && flag < bestFlag) {
+        best = cndPos
         bestFlag = flag
         bestCnt = cnt
       }
     }
 
-    if (cur != bestCndPos) swap(cnds, cur, bestCndPos)
+    if (cur != best) swap(cnds, cur, best)
 
     while (!found && bestFlag != EMPTY) {
       val x = bestFlag.countTrailingZeroBits() + 1
@@ -130,11 +137,12 @@ fun main() {
       bestFlag = bestFlag xor (1 shl (x - 1))
     }
 
-    if (cur != bestCndPos) swap(cnds, cur, bestCndPos)
+    if (cur != best) swap(cnds, cur, best)
   }
 
   repeat(i()) {
     found = false
+    var isValid = true
     val ch = IntArray(N)
     var cndCnt = 0
 
@@ -143,11 +151,14 @@ fun main() {
         val x = i()
         val p = pos(r, c)
         arr[p] = x
-        if (x == EMPTY) cnds[cndCnt++] = p else check(x, p, ch)
+        when {
+          x == EMPTY -> cnds[cndCnt++] = p
+          isValid && !check(x, p, ch) -> isValid = false
+        }
       }
     }
 
-    dfs(0, cndCnt, ch)
+    if (isValid) dfs(0, cndCnt, ch)
 
     if (!found) O.write(IMPOSSIBLE)
 
@@ -171,54 +182,24 @@ fun swap(
 
 /**
 [IN]
-4
-481253697
-267948105
-539671204
-654389712
-908704563
-173562849
-702136958
-315897426
-896425371
-[OUT]
-481253697
-267948135
-539671284
-654389712
-928714563
-173562849
-742136958
-315897426
-896425371
-
-[IN]
 1
-481253697
-267948105
-539671284
-654289710
-908704562
-173562849
-702136958
-315897426
-896425371
+083945762
+207138459
+950276381
+632814975
+841597236
+579603148
+725361894
+316489527
+498752013
 [OUT]
-Could not complete this grid.
-
-[IN]
-1
-219642583
-358291746
-674385192
-437852619
-901073208
-825916374
-700529461
-592164837
-146738925
-[OUT]
-Could not complete this grid.
-
-
+183945762
+267138459
+954276381
+632814975
+841597236
+579623148
+725361894
+316489527
+498752613
  */
