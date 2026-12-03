@@ -120,7 +120,6 @@ fun main() {
 
     while (!done && flag != EMPTY) {
       val x = flag.countTrailingZeroBits() + 1
-      val pos = cnds[cndPos]
       check(x, pos)
       arr[pos] = x
       dfs(cndPos + 1)
