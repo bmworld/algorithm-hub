@@ -24,8 +24,8 @@
 - 포트폴리오 및 코드 리뷰를 위한 체계적인 기록
 
 <!-- TOTAL_PROBLEM_STATS_START -->
-## 🚀 문제 집계 (2026-12-03 01:34 KST)
-- Baekjoon: 517 문제
+## 🚀 문제 집계 (2026-12-03 21:40 KST)
+- Baekjoon: 518 문제
 - Programmers: 381 문제
-- Total: 898 문제
+- Total: 899 문제
 <!-- TOTAL_PROBLEM_STATS_END -->
