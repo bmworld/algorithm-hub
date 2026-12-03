@@ -1,132 +1,155 @@
 package 백준.Gold.no2580
 
-import java.io.*
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
 
-fun main() =
-    with(StreamTokenizer(System.`in`.bufferedReader())) {
-      fun nextInt(): Int {
-        nextToken()
-        return nval.toInt()
-      }
+const val IBS = 1 shl 7
+const val OBS = 1 shl 7
+val O = BufferedOutputStream(System.`out`, OBS)
+val I = BufferedInputStream(System.`in`)
+val IB = ByteArray(IBS)
+var Ii = 0
+var Il = 0
+const val EOF = -1
 
-      val board = Array(9) { IntArray(9) { nextInt() } }
+fun r(): Byte {
+  if (Ii == Il) {
+    Il = I.read(IB, 0, IBS)
+    if (Il == EOF) IB[0] = EOF.toByte()
+    Ii = 0
+  }
+  return IB[Ii++]
+}
 
-      BufferedWriter(OutputStreamWriter(System.out)).use { bw -> solveTo(board, bw) }
-    }
+val NUM = 48..57
+fun i(): Int {
+  var b: Byte
+  while (r().also { b = it } !in NUM) {
+  }
+  return b - 48
+}
 
-fun solveTo(board: Array<IntArray>, out: Appendable) {
-  val n = board.size
+const val WS = 10
+val WB = ByteArray(WS)
+fun w(
+  num: Int
+) {
+  var v = if (num >= 0) num
+  else {
+    O.write(45)
+    -num
+  }
+  var pos = WS - 1
+  do {
+    WB[pos--] = (v % 10 + 48).toByte()
+    v /= 10
+  } while (v > 0)
+  O.write(WB, ++pos, WS - pos)
+}
 
-  val todos = IntArray(81)
-  var todoCnt = 0
-  val rowPos = IntArray(81)
-  val colPos = IntArray(81)
-  val boxPos = IntArray(81)
-  val rowUsed = Array(9) { BooleanArray(10) }
-  val colUsed = Array(9) { BooleanArray(10) }
-  val boxUsed = Array(9) { BooleanArray(10) }
+const val N = 9
+const val EMPTY = 0
+const val NUM_MASK = (1 shl N) - 1
 
-  for (r in 0 until n) {
-    for (c in 0 until n) {
-      val num = board[r][c]
-      if (num == 0) { // 빈칸
-        val pos = r * 9 + c
-        todos[todoCnt++] = pos
-        rowPos[pos] = pos / 9
-        colPos[pos] = pos % 9
-        boxPos[pos] = (rowPos[pos] / 3) * 3 + colPos[pos] / 3
-      } else {
-        // Check: 사용 중인 숫자
-        val b = (r / 3) * 3 + (c / 3)
-        boxUsed[b][num] = true
-        rowUsed[r][num] = true
-        colUsed[c][num] = true
-      }
+fun main() {
+
+  val cnds = IntArray(N * N)
+  var cndCnt = 0
+
+  val ch = IntArray(N)
+
+  fun check(x: Int, pos: Int) {
+    val flag = 1 shl (x - 1)
+    val r = pos / N
+    val c = pos % N
+    val b = (r / 3) * 3 + c / 3
+
+    ch[r] = ch[r] or flag
+    ch[c] = ch[c] or (flag shl N)
+    ch[b] = ch[b] or (flag shl (2 * N))
+  }
+
+  fun uncheck(x: Int, pos: Int) {
+    val flag = 1 shl (x - 1)
+    val r = pos / N
+    val c = pos % N
+    val b = (r / 3) * 3 + c / 3
+
+    ch[r] = ch[r] xor flag
+    ch[c] = ch[c] xor (flag shl N)
+    ch[b] = ch[b] xor (flag shl (2 * N))
+  }
+
+  val arr = IntArray(N * N) { pos ->
+    i().also {
+      if (it == EMPTY) cnds[cndCnt++] = pos else check(it, pos)
     }
   }
 
-  fun dfs(k: Int): Boolean {
-    if (k == todoCnt) { // DONE
-      val sb = StringBuilder()
-      for (r in 0 until n) {
-        for (c in 0 until n) {
-          sb.append(board[r][c])
-          if (c != n - 1) sb.append(' ')
+  var done = false
+  fun dfs(cndPos: Int) {
+    if (cndCnt == cndPos) {
+      done = true
+      repeat(N) { r ->
+        repeat(N) { c ->
+          w(arr[r * N + c])
         }
-        if (r != n - 1) sb.append("\n")
+        O.write(10)
       }
-      out.append(sb)
-      return true
+      return
     }
-    // 최적화: 가정적은 후보가진 todos[best] 선택
-    var best = -1
-    var bestRemaining = 10
-    for (i in k until todoCnt) {
-      val rc = todos[i]
-      val r = rowPos[rc]
-      val c = colPos[rc]
-      val b = boxPos[rc]
-      var remaining = 0
-      val rUsed = rowUsed[r]
-      val cUsed = colUsed[c]
-      val bUsed = boxUsed[b]
 
-      for (num in 1..9) if (!rUsed[num] && !cUsed[num] && !bUsed[num]) remaining++
-      if (remaining < bestRemaining) {
-        bestRemaining = remaining
-        best = i
-        if (remaining == 1) break
+    var bestCndPos = EMPTY
+    var bestFlag = EMPTY
+    var bestCnt = N + 1
+
+    repeat(cndCnt - cndPos) { i ->
+
+      val compCndPos = cndPos + i
+      val pos = cnds[compCndPos]
+      val r = pos / N
+      val c = pos % N
+      val b = (r / 3) * 3 + c / 3
+      val rf = ch[r]
+      val cf = ch[c] shr N
+      val bf = ch[b] shr (2 * N)
+      val flag = NUM_MASK and (rf or cf or bf).inv()
+      val cnt = flag.countOneBits()
+
+      if (cnt < bestCnt) {
+        bestCndPos = compCndPos
+        bestFlag = flag
+        bestCnt = cnt
       }
     }
 
-    // Validation
-    if (bestRemaining == 0) return false
 
-    // SWAP
-    if (best != k) {
-      swap(todos, k, best)
-      val result = dfs(k)
-      swap(todos, k, best)
-      return result
+    if (cndPos != bestCndPos) swap(cnds, cndPos, bestCndPos)
+
+    while (!done && bestFlag != EMPTY) {
+      val x = bestFlag.countTrailingZeroBits() + 1
+      val pos = cnds[cndPos]
+      check(x, pos)
+      arr[pos] = x
+      dfs(cndPos + 1)
+      arr[pos] = EMPTY
+      uncheck(x, pos)
+      bestFlag = bestFlag xor (1 shl (x - 1))
     }
 
-    // DFS
-    val rc = todos[k]
-    val r = rowPos[rc]
-    val c = colPos[rc]
-    val b = boxPos[rc]
-    val row = rowUsed[r]
-    val col = colUsed[c]
-    val box = boxUsed[b]
-
-    for (num in 1..9) {
-      if (row[num] || col[num] || box[num]) continue
-      row[num] = true
-      col[num] = true
-      box[num] = true
-      board[r][c] = num
-      if (dfs(k + 1)) return true
-      board[r][c] = 0
-      row[num] = false
-      col[num] = false
-      box[num] = false
-    }
-
-    return false
+    if (cndPos != bestCndPos) swap(cnds, cndPos, bestCndPos)
   }
 
   dfs(0)
+  O.flush()
 }
 
-fun swap(arr: IntArray, i: Int, j: Int) {
-  val t = arr[i]
-  arr[i] = arr[j]
-  arr[j] = t
-}
-
-/* 테스트용 */
-fun solution(board: Array<IntArray>): String {
-  val sb = StringBuilder()
-  solveTo(board, sb)
-  return sb.toString().trim()
+fun swap(
+  a: IntArray,
+  i: Int,
+  j: Int,
+) {
+  val tmp = a[i]
+  a[i] = a[j]
+  a[j] = tmp
 }
