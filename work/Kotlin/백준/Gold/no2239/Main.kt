@@ -85,6 +85,7 @@ fun main() {
     chB[b] = chB[b] xor flag
   }
 
+
   val arr = IntArray(N * N) { pos ->
     i().also {
       if (it == EMPTY) cnds[cndCnt++] = pos else check(it, pos)
@@ -97,72 +98,40 @@ fun main() {
       done = true
       repeat(N) { r ->
         repeat(N) { c ->
-          w(arr[pos(r, c)])
+          w(arr[r * N + c])
         }
         O.write(10)
       }
       return
     }
 
-    var bestCndPos = EMPTY
-    var bestFlag = EMPTY
-    var bestCnt = N + 1
+    var flag = 0
+    val pos = cnds[cndPos]
+    val r = pos / N
+    val c = pos % N
+    val b = (r / 3) * 3 + c / 3
 
-    repeat(cndCnt - cndPos) { i ->
-      var cnt = 0
-      var flag = 0
-
-      val compCndPos = cndPos + i
-      val pos = cnds[compCndPos]
-      val r = pos / N
-      val c = pos % N
-      val b = (r / 3) * 3 + c / 3
-
-      repeat(N) { j ->
-        val comp = 1 shl j
-        if (chR[r] and comp == EMPTY && chC[c] and comp == EMPTY && chB[b] and comp == EMPTY) {
-          cnt++
-          flag = flag or comp
-        }
-      }
-
-      if (cnt < bestCnt) {
-        bestCndPos = compCndPos
-        bestFlag = flag
-        bestCnt = cnt
+    repeat(N) { j ->
+      val comp = 1 shl j
+      if (chR[r] and comp == EMPTY && chC[c] and comp == EMPTY && chB[b] and comp == EMPTY) {
+        flag = flag or comp
       }
     }
 
-
-    if (cndPos != bestCndPos) swap(cnds, cndPos, bestCndPos)
-
-    while (!done && bestFlag != EMPTY) {
-      val x = bestFlag.countTrailingZeroBits() + 1
+    while (!done && flag != EMPTY) {
+      val x = flag.countTrailingZeroBits() + 1
       val pos = cnds[cndPos]
       check(x, pos)
       arr[pos] = x
       dfs(cndPos + 1)
       arr[pos] = EMPTY
       uncheck(x, pos)
-      bestFlag = bestFlag xor (1 shl (x - 1))
+      flag = flag xor (1 shl (x - 1))
     }
-
-    if (cndPos != bestCndPos) swap(cnds, cndPos, bestCndPos)
   }
 
   dfs(0)
   O.flush()
-}
-
-fun pos(r: Int, c: Int): Int = r * N + c
-fun swap(
-  a: IntArray,
-  i: Int,
-  j: Int,
-) {
-  val tmp = a[i]
-  a[i] = a[j]
-  a[j] = tmp
 }
 
 /**
@@ -176,8 +145,7 @@ fun swap(
 534196827
 916278435
 728354619
-[OUT]
-
+[OUT] // WA (BEST Pos 사용 Ver): 순회 1
 671582394
 893741256
 452963178
@@ -187,7 +155,7 @@ fun swap(
 534196827
 916278435
 728354619
-[OUT]
+[OUT] // AC (사전순 가장 빠른 것): 순회 10_000+
 145762398
 267983154
 389541276
@@ -197,7 +165,4 @@ fun swap(
 534196827
 916278435
 728354619
-
  */
-
-//    println("[$cndPos] vs $bestCndPos (${bestFlag.toString(2)})")
