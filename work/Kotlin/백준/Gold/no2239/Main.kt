@@ -49,42 +49,36 @@ fun w(
 
 const val N = 9
 const val EMPTY = 0
+const val NUM_MASK = (1 shl N) - 1
 
 fun main() {
 
   val cnds = IntArray(N * N)
   var cndCnt = 0
 
-  val chR = IntArray(N)
-  val chC = IntArray(N)
-  val chB = IntArray(N)
+  val ch = IntArray(N)
 
   fun check(x: Int, pos: Int) {
     val flag = 1 shl (x - 1)
-
     val r = pos / N
-    chR[r] = chR[r] or flag
-
     val c = pos % N
-    chC[c] = chC[c] or flag
-
     val b = (r / 3) * 3 + c / 3
-    chB[b] = chB[b] or flag
+
+    ch[r] = ch[r] or flag
+    ch[c] = ch[c] or (flag shl N)
+    ch[b] = ch[b] or (flag shl (2 * N))
   }
 
   fun uncheck(x: Int, pos: Int) {
     val flag = 1 shl (x - 1)
-
     val r = pos / N
-    chR[r] = chR[r] xor flag
-
     val c = pos % N
-    chC[c] = chC[c] xor flag
-
     val b = (r / 3) * 3 + c / 3
-    chB[b] = chB[b] xor flag
-  }
 
+    ch[r] = ch[r] xor flag
+    ch[c] = ch[c] xor (flag shl N)
+    ch[b] = ch[b] xor (flag shl (2 * N))
+  }
 
   val arr = IntArray(N * N) { pos ->
     i().also {
@@ -105,18 +99,14 @@ fun main() {
       return
     }
 
-    var flag = 0
     val pos = cnds[cndPos]
     val r = pos / N
     val c = pos % N
     val b = (r / 3) * 3 + c / 3
-
-    repeat(N) { j ->
-      val comp = 1 shl j
-      if (chR[r] and comp == EMPTY && chC[c] and comp == EMPTY && chB[b] and comp == EMPTY) {
-        flag = flag or comp
-      }
-    }
+    val rf = ch[r]
+    val cf = ch[c] shr N
+    val bf = ch[b] shr (2 * N)
+    var flag = NUM_MASK and (rf or cf or bf).inv()
 
     while (!done && flag != EMPTY) {
       val x = flag.countTrailingZeroBits() + 1
