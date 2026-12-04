@@ -23,6 +23,19 @@ fun r(): Byte {
 
 val NUM = 48..57
 fun i(): Int {
+  var v = 0
+  var s = 1
+  var b: Byte
+  while (r().also { b = it } in NUM || b == 45.toByte()) {
+    when (b) {
+      in NUM -> v = v * 10 + b - 48
+      else -> s = -1
+    }
+  }
+  return s * v
+}
+
+fun getNum(): Int {
   var b: Byte
   while (r().also { b = it } !in NUM) {
   }
@@ -59,22 +72,21 @@ fun main() {
 
   val arr = IntArray(N * N)
   repeat(i()) {
-    val NUM = it + 1
+    val X = it + 1
     val ch = IntArray(N)
     var isValid = true
     repeat(N) { r ->
       repeat(N) { c ->
-        val x = i()
-        val p = pos(r, c)
+        val x = getNum()
         if (isValid) {
           isValid = check(ch, x, r, c)
-          arr[p] = x
+          arr[pos(r, c)] = x
         }
       }
     }
 
     O.write(CASE)
-    w(NUM)
+    w(X)
     O.write(IS)
     O.write(if (isValid) CORRECT else INCORRECT)
   }
@@ -84,12 +96,8 @@ fun main() {
 
 fun pos(r: Int, c: Int): Int = r * N + c
 fun square(r: Int, c: Int): Int = (r / 3) * 3 + c / 3
-fun mergeFlag(ch: IntArray, r: Int, c: Int, b: Int): Int {
-  val f1 = ch[r]
-  val f2 = ch[c] shr N
-  val f3 = ch[b] shr (2 * N)
-  return f1 or f2 or f3
-}
+fun mergeFlag(ch: IntArray, r: Int, c: Int, b: Int): Int =
+  ch[r] or (ch[c] shr N) or (ch[b] shr (2 * N))
 
 fun check(ch: IntArray, x: Int, r: Int, c: Int): Boolean {
   val b = square(r, c)
