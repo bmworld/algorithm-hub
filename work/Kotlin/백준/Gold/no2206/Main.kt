@@ -60,8 +60,9 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-const val UNARMED = 0
-const val ARMED = 1_000_000
+const val ARMED = 0
+const val UNARMED = 1_000_000
+const val DIST_SEP = UNARMED * 10L
 const val INF = Int.MAX_VALUE
 val dr = intArrayOf(0, 1, 0, -1)
 val dc = intArrayOf(1, 0, -1, 0)
@@ -73,21 +74,32 @@ fun main() {
   val size = R * C
   val end = size - 1
   val wall = BooleanArray(size) { isWall() }
-  val dists = IntArray(size) { INF }
+  val cnts = IntArray(size) { INF }
   fun pos(r: Int, c: Int) = r * C + c
 
-  val q = IntArray(size * 2)
-  var qh = 0
-  var qt = 0
-  q[qt++] = pos(0, 0).also { dists[it] = 1 } + if (wall[0]) UNARMED else ARMED
+  /**
+  우선순위: 종점과 근접 > 무장
+  - 거리(4): 1~1999
+  - 무장(1): 0, 1
+  - 위치(6): 0~999999
+   */
+  val h = MinHeap(size * 2)
+  fun encode(r: Int, c: Int, armed: Boolean): Long =
+    (R - r + C - c - 2) * DIST_SEP + (if (armed) ARMED else UNARMED) + pos(r, c)
 
-  bfs@ while (qh < qt) {
-    val arc = q[qh++]
-    val a = (arc / ARMED) != UNARMED
-    val pos = arc % ARMED
+  h.push(encode(0, 0, !wall[0]))
+  cnts[0] = 1
+
+  var found = false
+  bfs@ while (h.isNotEmpty()) {
+    val dapos = h.pop()
+    val apos = (dapos % DIST_SEP).toInt()
+    val a = apos / UNARMED == ARMED
+    val pos = apos % UNARMED
     val r = pos / C
     val c = pos % C
-    val dist = 1 + dists[pos] + if (a) UNARMED else ARMED
+    var cnt = 1 + cnts[pos]
+    if (!a && cnt < UNARMED) cnt += UNARMED
 
     for (i in 0..3) {
       val nr = r + dr[i]
@@ -101,36 +113,61 @@ fun main() {
         na = false
       }
 
-      if (dist >= dists[npos]) continue
-      else dists[npos] = dist
+      if (cnt >= cnts[npos]) continue
+      else cnts[npos] = cnt
 
-      if (npos == end) break@bfs
-      else q[qt++] = npos + if (na) ARMED else UNARMED
+      if (npos == end) {
+        found = true
+        w(cnt % UNARMED)
+        break@bfs
+      } else h.push(encode(nr, nc, na))
     }
   }
 
-  val ans = dists[R * C - 1]
-  w(if (ans == INF) -1 else ans % ARMED)
+  if (!found) w(-1)
   O.flush()
 }
 
-/**
 
-[IN]
-5 5
-01111
-01000
-01011
-01000
-00010
-[OUT]
-9
- */
+class MinHeap(size: Int) {
 
-//      println("[MOVE] $r,$c ($dist) -> $nr, $nc (${q[qt - 1]})")
-//repeat(R) { r ->
-//  repeat(C) { c ->
-//    print("${dists[pos(r, c)]} ")
-//  }
-//  println()
-//}
+  val heap = LongArray(size + 1)
+  val root = 1
+  var len = 0
+
+  fun isNotEmpty() = len > 0
+
+  fun push(v: Long) {
+    var ci = ++len
+    heap[len] = v
+    while (ci > root) {
+      val pi = ci shr 1
+      val p = heap[pi]
+      val c = heap[ci]
+      if (p > c) {
+        heap[pi] = c
+        heap[ci] = p
+        ci = pi
+      } else break
+    }
+  }
+
+  fun pop(): Long {
+    if (len == 0) return 0
+    val v = heap[root]
+    val x = heap[len--]
+
+    var pi = root
+    var ci = root shl 1
+    while (ci <= len) {
+      val ri = ci + 1
+      if (ri <= len && heap[ri] < heap[ci]) ci++
+      if (heap[ci] >= x) break
+      heap[pi] = heap[ci]
+      pi = ci
+      ci = pi shl 1
+    }
+    heap[pi] = x
+    return v
+  }
+}
