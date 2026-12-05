@@ -83,28 +83,29 @@ fun main() {
 
   bfs@ while (qh < qt) {
     val arc = q[qh++]
-    var armed = arc / ARMED != UNARMED
+    val a = (arc / ARMED) != UNARMED
     val pos = arc % ARMED
     val r = pos / C
     val c = pos % C
-    val dist = dists[pos] + if (armed) UNARMED else ARMED
+    val dist = 1 + dists[pos] + if (a) UNARMED else ARMED
 
-    for (dir in 0..3) {
-      val nr = r + dr[dir]
-      val nc = c + dc[dir]
+    for (i in 0..3) {
+      val nr = r + dr[i]
+      val nc = c + dc[i]
       if (nr !in 0 until R || nc !in 0 until C) continue
       val npos = pos(nr, nc)
 
+      var na = a
       if (wall[npos]) {
-        if (!armed) continue
-        armed = false
+        if (!a) continue
+        na = false
       }
 
-      if (dist + 1 >= dists[npos]) continue
-      else dists[npos] = dist + 1
+      if (dist >= dists[npos]) continue
+      else dists[npos] = dist
 
       if (npos == end) break@bfs
-      else q[qt++] = npos + if (armed) ARMED else UNARMED
+      else q[qt++] = npos + if (na) ARMED else UNARMED
     }
   }
 
@@ -112,3 +113,24 @@ fun main() {
   w(if (ans == INF) -1 else ans % ARMED)
   O.flush()
 }
+
+/**
+
+[IN]
+5 5
+01111
+01000
+01011
+01000
+00010
+[OUT]
+9
+ */
+
+//      println("[MOVE] $r,$c ($dist) -> $nr, $nc (${q[qt - 1]})")
+//repeat(R) { r ->
+//  repeat(C) { c ->
+//    print("${dists[pos(r, c)]} ")
+//  }
+//  println()
+//}
