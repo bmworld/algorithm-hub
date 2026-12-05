@@ -96,8 +96,7 @@ fun main() {
     val pos = apos % UNARMED
     val r = pos / C
     val c = pos % C
-    var cnt = (capos / CNT_SEP).toInt() + 1
-    if (!a && cnt < UNARMED) cnt += UNARMED
+    val cnt = (capos / CNT_SEP).toInt() + 1
 
     for (i in 0..3) {
       val nr = r + dr[i]
@@ -107,18 +106,17 @@ fun main() {
 
       var na = a
       if (wall[npos]) {
-        if (!a) continue
+        if (!na) continue
         na = false
       }
 
       if (cnt >= cnts[npos]) continue
       else cnts[npos] = cnt
 
-      if (npos != end) h.push(encode(cnt, na, npos))
-      else {
-        ans = cnt % UNARMED
+      if (npos == end) {
+        ans = cnt
         break@bfs
-      }
+      } else h.push(encode(cnt, na, npos))
     }
   }
 
@@ -182,3 +180,17 @@ class MinHeap(size: Int) {
 [OUT]
 8
  */
+
+fun printArr(a: IntArray, R: Int, C: Int) {
+  repeat(R) { r ->
+    repeat(C) { c ->
+      val cnt = a[r * C + c]
+      print("${if (cnt == INF) 0 else cnt} ")
+    }
+    println()
+  }
+}
+
+// ======================================================================
+//  printArr(cnts, R, C)
+// ======================================================================
