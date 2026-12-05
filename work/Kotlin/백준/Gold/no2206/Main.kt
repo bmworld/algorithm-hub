@@ -62,7 +62,7 @@ fun w(
 
 const val ARMED = 0
 const val UNARMED = 1_000_000
-const val DIST_SEP = UNARMED * 10L
+const val CNT_SEP = UNARMED * 10L
 const val INF = Int.MAX_VALUE
 val dr = intArrayOf(0, 1, 0, -1)
 val dc = intArrayOf(1, 0, -1, 0)
@@ -74,38 +74,36 @@ fun main() {
   val size = R * C
   val end = size - 1
   val wall = BooleanArray(size) { isWall() }
+
+  if (size == 1) {
+    w(1)
+    O.flush()
+    return
+  }
+
   val cnts = IntArray(size) { INF }
-  fun pos(r: Int, c: Int) = r * C + c
+  fun encode(cnt: Int, armed: Boolean, pos: Int): Long =
+    cnt * CNT_SEP + (if (armed) ARMED else UNARMED) + pos
 
-  /**
-  우선순위: 종점과 근접 > 무장
-  - 거리(4): 1~1999
-  - 무장(1): 0, 1
-  - 위치(6): 0~999999
-   */
   val h = MinHeap(size * 2)
-  fun encode(r: Int, c: Int, armed: Boolean): Long =
-    (R - r + C - c - 2) * DIST_SEP + (if (armed) ARMED else UNARMED) + pos(r, c)
+  h.push(encode(1, !wall[0], 0))
 
-  h.push(encode(0, 0, !wall[0]))
-  cnts[0] = 1
-
-  var found = false
+  var ans = -1
   bfs@ while (h.isNotEmpty()) {
-    val dapos = h.pop()
-    val apos = (dapos % DIST_SEP).toInt()
+    val capos = h.pop()
+    val apos = (capos % CNT_SEP).toInt()
     val a = apos / UNARMED == ARMED
     val pos = apos % UNARMED
     val r = pos / C
     val c = pos % C
-    var cnt = 1 + cnts[pos]
+    var cnt = (capos / CNT_SEP).toInt() + 1
     if (!a && cnt < UNARMED) cnt += UNARMED
 
     for (i in 0..3) {
       val nr = r + dr[i]
       val nc = c + dc[i]
       if (nr !in 0 until R || nc !in 0 until C) continue
-      val npos = pos(nr, nc)
+      val npos = nr * C + nc
 
       var na = a
       if (wall[npos]) {
@@ -116,15 +114,15 @@ fun main() {
       if (cnt >= cnts[npos]) continue
       else cnts[npos] = cnt
 
-      if (npos == end) {
-        found = true
-        w(cnt % UNARMED)
+      if (npos != end) h.push(encode(cnt, na, npos))
+      else {
+        ans = cnt % UNARMED
         break@bfs
-      } else h.push(encode(nr, nc, na))
+      }
     }
   }
 
-  if (!found) w(-1)
+  w(ans)
   O.flush()
 }
 
@@ -171,3 +169,16 @@ class MinHeap(size: Int) {
     return v
   }
 }
+
+/**
+[IN]
+6 3
+000
+001
+011
+010
+000
+000
+[OUT]
+8
+ */
