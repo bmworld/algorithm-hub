@@ -2,6 +2,7 @@ package 백준.Gold.no2206
 
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
+import java.util.PriorityQueue
 
 const val IBS = 1 shl 20
 const val OBS = 1 shl 5
@@ -85,12 +86,12 @@ fun main() {
   fun encode(cnt: Int, armed: Boolean, pos: Int): Long =
     cnt * CNT_SEP + (if (armed) ARMED else UNARMED) + pos
 
-  val h = MinHeap(size * 2)
-  h.push(encode(1, !wall[0], 0))
+  val h = PriorityQueue<Long>()
+  h.add(encode(1, !wall[0], 0))
 
   var ans = -1
   bfs@ while (h.isNotEmpty()) {
-    val capos = h.pop()
+    val capos = h.poll()
     val apos = (capos % CNT_SEP).toInt()
     val a = apos / UNARMED == ARMED
     val pos = apos % UNARMED
@@ -126,56 +127,12 @@ fun main() {
       if (npos == end) {
         ans = cnt
         break@bfs
-      } else h.push(encode(cnt, na, npos))
+      } else h.add(encode(cnt, na, npos))
     }
   }
 
   w(ans)
   O.flush()
-}
-
-
-class MinHeap(size: Int) {
-
-  val heap = LongArray(size + 1)
-  val root = 1
-  var len = 0
-
-  fun isNotEmpty() = len > 0
-
-  fun push(v: Long) {
-    var ci = ++len
-    heap[len] = v
-    while (ci > root) {
-      val pi = ci shr 1
-      val p = heap[pi]
-      val c = heap[ci]
-      if (p > c) {
-        heap[pi] = c
-        heap[ci] = p
-        ci = pi
-      } else break
-    }
-  }
-
-  fun pop(): Long {
-    if (len == 0) return 0
-    val v = heap[root]
-    val x = heap[len--]
-
-    var pi = root
-    var ci = root shl 1
-    while (ci <= len) {
-      val ri = ci + 1
-      if (ri <= len && heap[ri] < heap[ci]) ci++
-      if (heap[ci] >= x) break
-      heap[pi] = heap[ci]
-      pi = ci
-      ci = pi shl 1
-    }
-    heap[pi] = x
-    return v
-  }
 }
 
 /**
