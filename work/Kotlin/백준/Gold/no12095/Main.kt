@@ -63,7 +63,7 @@ fun main() {
   fun getOpCnt(init: IntArray): Long {
     var t = 0L
     fun go(arr: IntArray, pos: Int): Boolean {
-      t++
+      if (++t >= 4_000_000_000L) return true
       if (pos == end) {
         // ======================================================================
 //        printArr(init)
@@ -101,7 +101,7 @@ fun main() {
     return t
   }
 
-
+  // 1. 연산량이 최대가 되는 완성본(picture)을 준비
   val picture = getIntArr("""
     9 8 7 6 5 4 3 2 1
 1 2 3 7 8 9 4 5 6
@@ -113,6 +113,7 @@ fun main() {
 6 4 1 9 7 8 2 3 5
 8 7 9 5 3 2 6 1 4""")
 
+  // 2. 완성 본에서 1~N개씩 추출 -> DFS 사용하여 연산량이 가능한 수까지 해당 위치만 cherry pick
   val canvas = getIntArr("""
 0 0 0 0 0 0 0 0 0
 0 0 0 0 0 0 0 0 0
@@ -128,7 +129,7 @@ fun main() {
   var max = 0L
   val cnter = LongArray(10)
   val cnds = Array(10) { IntArray(end) }
-  fun dfs(selected: Int, s: Int, e: Int) {
+  fun dfs(selected: Int, s: Int, e: Int, canvas: IntArray, picture: IntArray) {
     if (selected == e) {
       val cnt = getOpCnt(canvas)
       if (cnt > max) {
@@ -142,27 +143,29 @@ fun main() {
     for (i in s until end) {
       if (canvas[i] != EMPTY) continue
       canvas[i] = picture[i]
-      dfs(selected + 1, i + 1, e)
+      dfs(selected + 1, i + 1, e, canvas, picture)
       canvas[i] = EMPTY
     }
   }
 
-//  for (e in 5..5) {
-//    dfs(4, 0, e)
-//    printArr(cnds[e])
-//    w(cnter[e], true)
-//  }
+  for (e in 4..4) {
+    dfs(3, 0, e, canvas, picture)
+    printArr(cnds[e])
+    w(cnter[e], true)
+  }
+
+  // 3. 수동 탐색: 연산량이 많아서 실행이 안되므로, max op 의 Canvas(3개 cherry pick)에서 추가로 1개씩 대입하여 최대값 찾음
 
   val cnt = getOpCnt(getIntArr("""
-    0 0 0 0 0 0 0 0 0
-    0 2 0 0 0 0 0 0 0
-    0 0 0 0 0 0 0 0 0
-    0 0 0 0 0 0 0 0 0
-    3 0 0 0 0 0 0 0 0
-    7 0 0 0 0 0 0 0 0
-    0 0 2 0 0 0 0 0 0
-    0 0 0 0 0 0 0 0 0
-    0 0 9 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+4 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+3 0 0 0 0 0 0 0 0
+7 0 0 0 0 0 0 0 0
+0 0 2 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 9 0 0 0 0 0 0
   """.trimIndent()))
   println("cnt = ${cnt}")
 
@@ -172,64 +175,10 @@ fun main() {
 
 fun square(r: Int, c: Int): Int = (r / 3) * 3 + c / 3
 fun pos(r: Int, c: Int): Int = r * N + c
-
-/**
-[IN] CANVAS: 오래 걸리는 조합 -> 여기에 구멍 뚫기
-9 8 7 6 5 4 3 2 1
-1 2 3 7 8 9 4 5 6
-4 5 6 1 2 3 7 8 9
-2 1 4 3 6 5 8 9 7
-3 6 5 8 9 7 1 4 2
-7 9 8 2 4 1 5 6 3
-5 3 2 4 1 6 9 7 8
-6 4 1 9 7 8 2 3 5
-8 7 9 5 3 2 6 1 4
-
-[IN] CANVAS
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-
-[IN] 선택3: 938541
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-3 0 0 0 0 0 0 0 0
-7 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 9 0 0 0 0 0 0
-
-[IN] 선택4: 30939058
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-3 0 0 0 0 0 0 0 0
-7 0 0 0 0 0 0 0 0
-0 0 2 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 9 0 0 0 0 0 0
-
-[INT] 선택5: 43757342
-0 0 0 0 0 0 0 0 0
-0 2 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-3 0 0 0 0 0 0 0 0
-7 0 0 0 0 0 0 0 0
-0 0 2 0 0 0 0 0 0
-0 0 0 0 0 0 0 0 0
-0 0 9 0 0 0 0 0 0
-
- */
+fun getIntArr(s: String): IntArray = s.trimIndent()
+  .filter { it in '0'..'9' }
+  .map { it - '0' }
+  .toIntArray()
 
 fun printArr(a: IntArray) {
   repeat(N) { r ->
@@ -240,7 +189,38 @@ fun printArr(a: IntArray) {
   O.write(10)
 }
 
-fun getIntArr(s: String): IntArray = s.trimIndent()
-  .filter { it in '0'..'9' }
-  .map { it - '0' }
-  .toIntArray()
+/**
+
+[IN] Cherry Pick 3: 938541
+0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+3 0 0 0 0 0 0 0 0
+7 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 9 0 0 0 0 0 0
+
+[IN] Cherry Pick 4: 30939058
+0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+3 0 0 0 0 0 0 0 0
+7 0 0 0 0 0 0 0 0
+0 0 2 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 9 0 0 0 0 0 0
+
+[INT] Cherry Pick 5: 4_000_000_000+
+0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+4 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+3 0 0 0 0 0 0 0 0
+7 0 0 0 0 0 0 0 0
+0 0 2 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0
+0 0 9 0 0 0 0 0 0
+ */
