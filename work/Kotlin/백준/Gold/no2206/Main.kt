@@ -81,12 +81,12 @@ fun main() {
     return
   }
 
-  val cnts = IntArray(size) { INF }
-  fun encode(cnt: Int, armed: Boolean, pos: Int): Long =
+  val cnter = IntArray(size * 2) { INF }
+  fun endcodeAndIncreaseCnt(cnt: Int, armed: Boolean, pos: Int): Long =
     cnt * CNT_SEP + (if (armed) ARMED else UNARMED) + pos
 
   val h = MinHeap(size * 2)
-  h.push(encode(1, !wall[0], 0))
+  h.push(endcodeAndIncreaseCnt(1, !wall[0], 0))
 
   var ans = -1
   bfs@ while (h.isNotEmpty()) {
@@ -102,21 +102,28 @@ fun main() {
       val nr = r + dr[i]
       val nc = c + dc[i]
       if (nr !in 0 until R || nc !in 0 until C) continue
-      val npos = nr * C + nc
 
       var na = a
+
+      val npos = nr * C + nc
+      val armedPos = npos * 2
+      val unarmedPos = armedPos + 1
+
       if (wall[npos]) {
-        if (!na) continue
+        if (!na || cnt >= cnter[armedPos] || cnt >= cnter[unarmedPos]) continue
+        cnter[armedPos] = cnt
+        cnter[unarmedPos] = cnt
         na = false
+      } else {
+        if (cnt >= cnter[armedPos]) continue
+        cnter[armedPos] = cnt
       }
 
-      if (cnt >= cnts[npos]) continue
-      else cnts[npos] = cnt
 
       if (npos == end) {
         ans = cnt
         break@bfs
-      } else h.push(encode(cnt, na, npos))
+      } else h.push(endcodeAndIncreaseCnt(cnt, na, npos))
     }
   }
 
