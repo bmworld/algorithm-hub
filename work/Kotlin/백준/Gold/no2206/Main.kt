@@ -82,11 +82,11 @@ fun main() {
   }
 
   val cnter = IntArray(size * 2) { INF }
-  fun endcodeAndIncreaseCnt(cnt: Int, armed: Boolean, pos: Int): Long =
+  fun encode(cnt: Int, armed: Boolean, pos: Int): Long =
     cnt * CNT_SEP + (if (armed) ARMED else UNARMED) + pos
 
   val h = MinHeap(size * 2)
-  h.push(endcodeAndIncreaseCnt(1, !wall[0], 0))
+  h.push(encode(1, !wall[0], 0))
 
   var ans = -1
   bfs@ while (h.isNotEmpty()) {
@@ -116,14 +116,17 @@ fun main() {
         na = false
       } else {
         if (cnt >= cnter[armedPos]) continue
-        cnter[armedPos] = cnt
-      }
 
+        cnter[
+          if (na) armedPos
+          else unarmedPos
+        ] = cnt
+      }
 
       if (npos == end) {
         ans = cnt
         break@bfs
-      } else h.push(endcodeAndIncreaseCnt(cnt, na, npos))
+      } else h.push(encode(cnt, na, npos))
     }
   }
 
@@ -186,6 +189,13 @@ class MinHeap(size: Int) {
 000
 [OUT]
 8
+
+[IN]
+2 6
+010010
+000110
+[OUT]
+9
  */
 
 fun printArr(a: IntArray, R: Int, C: Int) {
