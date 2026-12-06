@@ -90,8 +90,7 @@ fun main() {
     var ans = INF
     when {
       N >= MBTI_TYPES * 2 + 1 -> ans = 0
-
-      N >= MBTI_TYPES + 1 -> l@ for ((a, ai) in mapper) {
+      else -> l@ for ((a, ai) in mapper) {
         val aCnt = cnter[ai]
         if (aCnt == 0) continue
         if (aCnt >= 3) {
@@ -107,24 +106,9 @@ fun main() {
             break@l
           }
 
-          ans = minOf(ans, getD(a, b))
-        }
-      }
-
-      else -> l@ for ((a, ai) in mapper) {
-        val aCnt = cnter[ai]
-        if (aCnt == 0) continue
-        if (aCnt >= 3) {
-          ans = 0
-          break@l
-        }
-
-        for ((b, bi) in mapper) if (ai != bi) {
-          val bCnt = cnter[bi]
-          if (bCnt == 0) continue
-          if (bCnt >= 3) {
-            ans = 0
-            break@l
+          if (aCnt >= 2 || bCnt >= 2) {
+            ans = minOf(ans, 2 * getD(a, b))
+            continue
           }
 
           for ((c, ci) in mapper) if (ai != ci && bi != ci) {
