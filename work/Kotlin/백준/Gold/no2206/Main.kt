@@ -61,12 +61,11 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-const val ARMED = 0
-const val UNARMED = 1_000_000
-const val CNT_SEP = UNARMED * 10L
+const val POS_SEP = 1_000_000L
+const val K_SEP = POS_SEP * 1_000_000
 const val INF = Int.MAX_VALUE
-val dr = intArrayOf(0, 1, 0, -1)
-val dc = intArrayOf(1, 0, -1, 0)
+val dr = intArrayOf(1, 0, 0, -1)
+val dc = intArrayOf(0, 1, -1, 0)
 
 fun main() {
 
@@ -82,56 +81,49 @@ fun main() {
     return
   }
 
-  val cnter = IntArray(size * 2) { INF }
-  fun encode(cnt: Int, armed: Boolean, pos: Int): Long =
-    cnt * CNT_SEP + (if (armed) ARMED else UNARMED) + pos
+  val cnter = IntArray(size) { INF }
 
-  val h = PriorityQueue<Long>()
-  h.add(encode(1, !wall[0], 0))
+  fun encode(k: Int, pos: Int, cnt: Int): Long =
+    k * K_SEP + pos * POS_SEP + cnt
 
-  var ans = -1
-  bfs@ while (h.isNotEmpty()) {
-    val capos = h.poll()
-    val apos = (capos % CNT_SEP).toInt()
-    val a = apos / UNARMED == ARMED
-    val pos = apos % UNARMED
+  val q = PriorityQueue<Long>(reverseOrder())
+  q.add(encode(if (wall[0]) 0 else 1, 0, 1))
+  cnter[0] = 1
+
+  var ans = INF
+  bfs@ while (q.isNotEmpty()) {
+    val kPosCnt = q.poll()
+    val k = (kPosCnt / K_SEP).toInt()
+    val posCnt = kPosCnt % K_SEP
+    val pos = (posCnt / POS_SEP).toInt()
+    val cnt = (posCnt % POS_SEP).toInt()
+    val nCnt = cnt + 1
+
     val r = pos / C
     val c = pos % C
-    val cnt = (capos / CNT_SEP).toInt() + 1
 
     for (i in 0..3) {
       val nr = r + dr[i]
       val nc = c + dc[i]
       if (nr !in 0 until R || nc !in 0 until C) continue
 
-      var na = a
-
+      var nk = k
       val npos = nr * C + nc
-      val armedPos = npos * 2
-      val unarmedPos = armedPos + 1
 
       if (wall[npos]) {
-        if (!na || cnt >= cnter[armedPos] || cnt >= cnter[unarmedPos]) continue
-        cnter[armedPos] = cnt
-        cnter[unarmedPos] = cnt
-        na = false
-      } else {
-        if (cnt >= cnter[armedPos]) continue
-
-        cnter[
-          if (na) armedPos
-          else unarmedPos
-        ] = cnt
+        if (nk == 0) continue
+        else nk--
       }
 
-      if (npos == end) {
-        ans = cnt
-        break@bfs
-      } else h.add(encode(cnt, na, npos))
+      if (nCnt >= cnter[npos]) continue
+      cnter[npos] = nCnt
+
+      if (npos == end) ans = minOf(ans, nCnt)
+      else q.add(encode(nk, npos, nCnt))
     }
   }
 
-  w(ans)
+  w(if (ans == INF) -1 else ans)
   O.flush()
 }
 
@@ -153,18 +145,16 @@ fun main() {
 000110
 [OUT]
 9
+
+[IN]
+5 2
+00
+10
+01
+01
+00
+[OUT]
+6
  */
 
-fun printArr(a: IntArray, R: Int, C: Int) {
-  repeat(R) { r ->
-    repeat(C) { c ->
-      val cnt = a[r * C + c]
-      print("${if (cnt == INF) 0 else cnt} ")
-    }
-    println()
-  }
-}
-
-// ======================================================================
-//  printArr(cnts, R, C)
-// ======================================================================
+//    println("[$r, $c] k=$k, cnt=$cnt")
