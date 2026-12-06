@@ -72,29 +72,27 @@ fun main() {
   var ans = total - l1 - r1 + maxWithoutEdges
 
   // CASE 2
-  var sum = 2 * (total - l1 - a[1])
+  var initLoss = a[1]
+  var addedLoss = 0
+
+  var sum = 2 * (total - l1 - initLoss)
   ans = maxOf(ans, sum)
+
   for (l2 in 2 until last) {
-    val comp = sum - 2 * a[l2] + a[l2 - 1]
-    if (comp > sum) {
-      sum = comp
-    } else {
-      ans = maxOf(ans, sum)
-      break
-    }
+    sum += a[l2 - 1] - 2 * a[l2].also { addedLoss += it }
+    ans = maxOf(ans, sum)
+    if (addedLoss >= initLoss) break
   }
 
   // CASE 3
-  sum = 2 * (total - r1 - a[last - 1])
+  initLoss = a[last - 1]
+  addedLoss = 0
+  sum = 2 * (total - r1 - initLoss)
   ans = maxOf(ans, sum)
   for (r2 in last - 2 downTo 1) {
-    val comp = sum - 2 * a[r2] + a[r2 + 1]
-    if (comp > sum) {
-      sum = comp
-    } else {
-      ans = maxOf(ans, sum)
-      break
-    }
+    sum += a[r2 + 1] - 2 * a[r2].also { addedLoss += it }
+    ans = maxOf(ans, sum)
+    if (addedLoss >= initLoss) break
   }
 
   w(ans)
