@@ -61,8 +61,9 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-const val POS_SEP = 1_000_000L
-const val K_SEP = POS_SEP * 1_000_000
+const val MAX_K = 10
+const val K_SEP = 1_000_000
+const val POS_SEP = K_SEP * 100L
 const val INF = Int.MAX_VALUE
 val dr = intArrayOf(1, 0, 0, -1)
 val dc = intArrayOf(0, 1, -1, 0)
@@ -71,6 +72,7 @@ fun main() {
 
   val R = i()
   val C = i()
+  val K = 1
   val size = R * C
   val end = size - 1
   val wall = BooleanArray(size) { isWall() }
@@ -81,28 +83,30 @@ fun main() {
     return
   }
 
-  val cnter = IntArray(size) { INF }
+  val cnterCap = K + 1
+  val cnter = IntArray(size * cnterCap) { INF }
 
-  fun encode(k: Int, pos: Int, cnt: Int): Long =
-    k * K_SEP + pos * POS_SEP + cnt
+  fun encode(pos: Int, k: Int, cnt: Int): Long =
+    pos * POS_SEP + (MAX_K - k) * K_SEP + cnt
 
-  val q = PriorityQueue<Long>(reverseOrder())
-  q.add(encode(if (wall[0]) 0 else 1, 0, 1))
+  val q = PriorityQueue<Long>()
+  q.add(encode(0, if (wall[0]) 0 else 1, 1))
   cnter[0] = 1
 
   var ans = INF
   bfs@ while (q.isNotEmpty()) {
-    val kPosCnt = q.poll()
-    val k = (kPosCnt / K_SEP).toInt()
-    val posCnt = kPosCnt % K_SEP
-    val pos = (posCnt / POS_SEP).toInt()
-    val cnt = (posCnt % POS_SEP).toInt()
+    val pkc = q.poll()
+    val pos = (pkc / POS_SEP).toInt()
+    val kc = pkc % POS_SEP
+    val k = MAX_K - (kc / K_SEP).toInt()
+    val usedK = K - k
+    val cnt = (kc % K_SEP).toInt()
     val nCnt = cnt + 1
 
     val r = pos / C
     val c = pos % C
 
-    for (i in 0..3) {
+    drlu@ for (i in 0..3) {
       val nr = r + dr[i]
       val nc = c + dc[i]
       if (nr !in 0 until R || nc !in 0 until C) continue
@@ -111,15 +115,18 @@ fun main() {
       val npos = nr * C + nc
 
       if (wall[npos]) {
-        if (nk == 0) continue
+        if (nk == 0) continue@drlu
         else nk--
       }
 
-      if (nCnt >= cnter[npos]) continue
-      cnter[npos] = nCnt
 
-      if (npos == end) ans = minOf(ans, nCnt)
-      else q.add(encode(nk, npos, nCnt))
+      if (!cntValidator(cnter, usedK, npos, nCnt, cnterCap)) continue@drlu
+
+      cnter[npos * cnterCap + usedK] = nCnt
+
+      if (npos == end) {
+        ans = minOf(ans, nCnt)
+      } else q.add(encode(npos, nk, nCnt))
     }
   }
 
@@ -127,18 +134,15 @@ fun main() {
   O.flush()
 }
 
-/**
-[IN]
-6 3
-000
-001
-011
-010
-000
-000
-[OUT]
-8
+fun cntValidator(cnter: IntArray, usedK: Int, pos: Int, cnt: Int, cnterCap: Int): Boolean {
+  val i = pos * cnterCap
+  for (used in 0..usedK)
+    if (cnt >= cnter[i + used]) return false
 
+  return true
+}
+
+/**
 [IN]
 2 6
 010010
@@ -155,6 +159,16 @@ fun main() {
 00
 [OUT]
 6
+
+[IN]
+3 5
+01000
+00011
+10000
+[OUT]
+7
  */
 
 //    println("[$r, $c] k=$k, cnt=$cnt")
+//println(
+//      "[validator=$used] ${(pos) / cnterCap}, ${pos % cnterCap} => $cnt vs ${cnter[i + used]}")
