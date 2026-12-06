@@ -76,6 +76,7 @@ fun main() {
   var UID = 0
   repeat(i()) {
     val N = i()
+    var maxCnt = 0
     repeat(N) {
       val mbti = getMBTI()
       var id = mapper[mbti]
@@ -84,43 +85,26 @@ fun main() {
         mapper[mbti] = id
       }
 
-      cnter[id]++
+      (cnter[id]++).also { if (it + 1 > maxCnt) maxCnt = it + 1 }
     }
 
     var ans = INF
     when {
-      N >= MBTI_TYPES * 2 + 1 -> ans = 0
+      maxCnt >= 3 || N >= MBTI_TYPES * 2 + 1 -> ans = 0
       else -> l@ for ((a, ai) in mapper) {
         val aCnt = cnter[ai]
         if (aCnt == 0) continue
-        if (aCnt >= 3) {
-          ans = 0
-          break@l
-        }
 
         for ((b, bi) in mapper) if (ai != bi) {
           val bCnt = cnter[bi]
           if (bCnt == 0) continue
-          if (bCnt >= 3) {
-            ans = 0
-            break@l
-          }
-
           if (aCnt >= 2 || bCnt >= 2) {
             ans = minOf(ans, 2 * getD(a, b))
             continue
           }
 
-          for ((c, ci) in mapper) if (ai != ci && bi != ci) {
-            val cCnt = cnter[ci]
-            if (cCnt == 0) continue
-            if (cCnt == 3) {
-              ans = 0
-              break@l
-            }
-
+          for ((c, ci) in mapper) if (ai != ci && bi != ci && cnter[ci] > 0)
             ans = minOf(ans, getD(a, b) + getD(a, c) + getD(b, c))
-          }
         }
       }
     }
