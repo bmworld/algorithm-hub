@@ -2,7 +2,6 @@ package 백준.Gold.no2206
 
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
-import java.util.PriorityQueue
 
 const val IBS = 1 shl 20
 const val OBS = 1 shl 5
@@ -89,13 +88,14 @@ fun main() {
   fun encode(pos: Int, k: Int, cnt: Int): Long =
     pos * POS_SEP + (MAX_K - k) * K_SEP + cnt
 
-  val q = PriorityQueue<Long>()
-  q.add(encode(0, if (wall[0]) 0 else 1, 1))
+  val q = MinHeap(size * cnterCap)
+  q.push(encode(0, if (wall[0]) 0 else 1, 1))
+
   cnter[0] = 1
 
   var ans = INF
   bfs@ while (q.isNotEmpty()) {
-    val pkc = q.poll()
+    val pkc = q.pop()
     val pos = (pkc / POS_SEP).toInt()
     val kc = pkc % POS_SEP
     val k = MAX_K - (kc / K_SEP).toInt()
@@ -119,14 +119,13 @@ fun main() {
         else nk--
       }
 
-
       if (!cntValidator(cnter, usedK, npos, nCnt, cnterCap)) continue@drlu
 
       cnter[npos * cnterCap + usedK] = nCnt
 
       if (npos == end) {
         ans = minOf(ans, nCnt)
-      } else q.add(encode(npos, nk, nCnt))
+      } else q.push(encode(npos, nk, nCnt))
     }
   }
 
@@ -140,6 +139,50 @@ fun cntValidator(cnter: IntArray, usedK: Int, pos: Int, cnt: Int, cnterCap: Int)
     if (cnt >= cnter[i + used]) return false
 
   return true
+}
+
+
+class MinHeap(size: Int) {
+
+  val heap = LongArray(size + 1)
+  val root = 1
+  var len = 0
+
+  fun isNotEmpty() = len > 0
+
+  fun push(v: Long) {
+    var ci = ++len
+    heap[len] = v
+    while (ci > root) {
+      val pi = ci shr 1
+      val p = heap[pi]
+      val c = heap[ci]
+      if (p > c) {
+        heap[pi] = c
+        heap[ci] = p
+        ci = pi
+      } else break
+    }
+  }
+
+  fun pop(): Long {
+    if (len == 0) return 0
+    val v = heap[root]
+    val x = heap[len--]
+
+    var pi = root
+    var ci = root shl 1
+    while (ci <= len) {
+      val ri = ci + 1
+      if (ri <= len && heap[ri] < heap[ci]) ci++
+      if (heap[ci] >= x) break
+      heap[pi] = heap[ci]
+      pi = ci
+      ci = pi shl 1
+    }
+    heap[pi] = x
+    return v
+  }
 }
 
 /**
@@ -168,7 +211,3 @@ fun cntValidator(cnter: IntArray, usedK: Int, pos: Int, cnt: Int, cnterCap: Int)
 [OUT]
 7
  */
-
-//    println("[$r, $c] k=$k, cnt=$cnt")
-//println(
-//      "[validator=$used] ${(pos) / cnterCap}, ${pos % cnterCap} => $cnt vs ${cnter[i + used]}")
