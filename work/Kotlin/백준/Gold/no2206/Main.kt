@@ -61,9 +61,9 @@ fun w(
 }
 
 const val MAX_K = 10
-const val K_SEP = 1_000_000
-const val POS_SEP = K_SEP * 100L
-const val INF = Int.MAX_VALUE
+const val POS_SEP = 100
+
+const val EMPTY = 0
 val dr = intArrayOf(1, 0, 0, -1)
 val dc = intArrayOf(0, 1, -1, 0)
 
@@ -83,106 +83,61 @@ fun main() {
   }
 
   val cnterCap = K + 1
-  val cnter = IntArray(size * cnterCap) { INF }
+  val cnter = IntArray(size * cnterCap)
+  fun encode(pos: Int, k: Int): Int = pos * POS_SEP + (MAX_K - k)
 
-  fun encode(pos: Int, k: Int, cnt: Int): Long =
-    pos * POS_SEP + (MAX_K - k) * K_SEP + cnt
-
-  val q = MinHeap(size * cnterCap)
-  q.push(encode(0, if (wall[0]) 0 else 1, 1))
-
+  val q = IntArray(size * cnterCap)
+  var qh = 0
+  var qt = 0
+  q[qt++] = encode(0, if (wall[0]) 0 else 1)
   cnter[0] = 1
 
-  var ans = INF
-  bfs@ while (q.isNotEmpty()) {
-    val pkc = q.pop()
-    val pos = (pkc / POS_SEP).toInt()
-    val kc = pkc % POS_SEP
-    val k = MAX_K - (kc / K_SEP).toInt()
+  var ans = -1
+  bfs@ while (qh < qt) {
+    val pk = q[qh++]
+    val pos = pk / POS_SEP
+    val k = MAX_K - (pk % POS_SEP)
     val usedK = K - k
-    val cnt = (kc % K_SEP).toInt()
+    val cnt = cnter[pos * cnterCap + usedK]
     val nCnt = cnt + 1
 
     val r = pos / C
     val c = pos % C
 
-    drlu@ for (i in 0..3) {
+    move@ for (i in 0..3) {
       val nr = r + dr[i]
       val nc = c + dc[i]
-      if (nr !in 0 until R || nc !in 0 until C) continue
+      if (nr !in 0 until R || nc !in 0 until C) continue@move
 
       var nk = k
-      val npos = nr * C + nc
+      val nPos = nr * C + nc
 
-      if (wall[npos]) {
-        if (nk == 0) continue@drlu
-        else nk--
+      if (wall[nPos]) {
+        if (nk-- == 0) continue@move
       }
 
-      if (!cntValidator(cnter, usedK, npos, nCnt, cnterCap)) continue@drlu
+      val nUsedK = K - nk
+      if (!cntValidator(cnter, nUsedK, nPos, nCnt, cnterCap)) continue@move
+      cnter[nPos * cnterCap + nUsedK] = nCnt
 
-      cnter[npos * cnterCap + usedK] = nCnt
-
-      if (npos == end) {
-        ans = minOf(ans, nCnt)
-      } else q.push(encode(npos, nk, nCnt))
+      if (nPos == end) {
+        ans = nCnt
+        break@bfs
+      } else q[qt++] = encode(nPos, nk)
     }
   }
 
-  w(if (ans == INF) -1 else ans)
+  w(ans)
   O.flush()
 }
 
 fun cntValidator(cnter: IntArray, usedK: Int, pos: Int, cnt: Int, cnterCap: Int): Boolean {
   val i = pos * cnterCap
-  for (used in 0..usedK)
-    if (cnt >= cnter[i + used]) return false
-
+  for (used in 0..usedK) {
+    val comp = cnter[i + used]
+    if (comp != EMPTY && cnt >= comp) return false
+  }
   return true
-}
-
-
-class MinHeap(size: Int) {
-
-  val heap = LongArray(size + 1)
-  val root = 1
-  var len = 0
-
-  fun isNotEmpty() = len > 0
-
-  fun push(v: Long) {
-    var ci = ++len
-    heap[len] = v
-    while (ci > root) {
-      val pi = ci shr 1
-      val p = heap[pi]
-      val c = heap[ci]
-      if (p > c) {
-        heap[pi] = c
-        heap[ci] = p
-        ci = pi
-      } else break
-    }
-  }
-
-  fun pop(): Long {
-    if (len == 0) return 0
-    val v = heap[root]
-    val x = heap[len--]
-
-    var pi = root
-    var ci = root shl 1
-    while (ci <= len) {
-      val ri = ci + 1
-      if (ri <= len && heap[ri] < heap[ci]) ci++
-      if (heap[ci] >= x) break
-      heap[pi] = heap[ci]
-      pi = ci
-      ci = pi shl 1
-    }
-    heap[pi] = x
-    return v
-  }
 }
 
 /**
