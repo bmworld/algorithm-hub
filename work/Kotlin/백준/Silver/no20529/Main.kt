@@ -91,26 +91,31 @@ fun main() {
     when {
       N >= MBTI_TYPES * 2 + 1 -> ans = 0
 
-      N >= MBTI_TYPES + 1 -> {
-        var a = 0
-        var ai = 0
-        for ((mbti, id) in mapper) if (cnter[id] == 2) {
-          a = mbti
-          ai = id
-          break
+      N >= MBTI_TYPES + 1 -> l@ for ((a, ai) in mapper) {
+        val aCnt = cnter[ai]
+        if (aCnt == 0) continue
+        if (aCnt >= 3) {
+          ans = 0
+          break@l
         }
 
-        for ((b, id) in mapper) if (id != ai && cnter[id] > 0)
+        for ((b, bi) in mapper) if (ai != bi) {
+          val bCnt = cnter[bi]
+          if (bCnt == 0) continue
+          if (bCnt >= 3) {
+            ans = 0
+            break@l
+          }
+
           ans = minOf(ans, getD(a, b))
+        }
       }
 
-      else -> {
-        for ((a, ai) in mapper) if (cnter[ai] > 0) {
-          for ((b, bi) in mapper) if (ai != bi && cnter[bi] > 0) {
-            val d1 = getD(a, b)
-            for ((c, ci) in mapper) if (ai != ci && bi != ci && cnter[ci] > 0) {
-              ans = minOf(ans, d1 + getD(a, c) + getD(b, c))
-            }
+      else -> for ((a, ai) in mapper) if (cnter[ai] > 0) {
+        for ((b, bi) in mapper) if (ai != bi && cnter[bi] > 0) {
+          val d1 = getD(a, b)
+          for ((c, ci) in mapper) if (ai != ci && bi != ci && cnter[ci] > 0) {
+            ans = minOf(ans, d1 + getD(a, c) + getD(b, c))
           }
         }
       }
