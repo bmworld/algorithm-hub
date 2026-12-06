@@ -53,7 +53,6 @@ fun w(
   O.write(WB, ++pos, WS - pos + 1)
 }
 
-
 fun getMBTI(): Int {
   var b: Byte
   var mbti = 0
@@ -61,41 +60,64 @@ fun getMBTI(): Int {
     val c = 1 shl (b - A)
     mbti = mbti or c
   }
-
   return mbti
 }
 
 const val A = 65
-const val MAX_N = 100_000
+const val MBTI_TYPES = 16
+const val INF = Int.MAX_VALUE
 
 fun main() {
 
-  val stdns = IntArray(MAX_N)
+  val cnter = IntArray(MBTI_TYPES)
+  val mapper = HashMap<Int, Int>()
   fun getD(a: Int, b: Int) = 4 - (a and b).countOneBits()
-  
+
+  var UID = 0
   repeat(i()) {
     val N = i()
-    repeat(N) { i ->
-      stdns[i] = getMBTI()
+    repeat(N) {
+      val mbti = getMBTI()
+      var id = mapper[mbti]
+      if (id == null) {
+        id = UID++
+        mapper[mbti] = id
+      }
+
+      cnter[id]++
     }
 
-    var ans = Int.MAX_VALUE
-    l@ for (i in 0 until N - 2) {
-      val a = stdns[i]
-      for (j in i + 1 until N - 1) {
-        val b = stdns[j]
-        val d1 = getD(a, b)
-        for (k in j + 1 until N) {
-          val c = stdns[k]
-          val r = d1 + getD(a, c) + getD(b, c)
-          if (r < ans) {
-            ans = r
-            if (ans == 0) break@l
+    var ans = INF
+    when {
+      N >= MBTI_TYPES * 2 + 1 -> ans = 0
+
+      N >= MBTI_TYPES + 1 -> {
+        var a = 0
+        var ai = 0
+        for ((mbti, id) in mapper) if (cnter[id] == 2) {
+          a = mbti
+          ai = id
+          break
+        }
+
+        for ((b, id) in mapper) if (id != ai && cnter[id] > 0)
+          ans = minOf(ans, getD(a, b))
+      }
+
+      else -> {
+        for ((a, ai) in mapper) if (cnter[ai] > 0) {
+          for ((b, bi) in mapper) if (ai != bi && cnter[bi] > 0) {
+            val d1 = getD(a, b)
+            for ((c, ci) in mapper) if (ai != ci && bi != ci && cnter[ci] > 0) {
+              ans = minOf(ans, d1 + getD(a, c) + getD(b, c))
+            }
           }
         }
       }
     }
-    w(ans)
+
+    w(if (ans == INF) 0 else ans)
+    repeat(MBTI_TYPES) { cnter[it] = 0 }
   }
   O.flush()
 }
