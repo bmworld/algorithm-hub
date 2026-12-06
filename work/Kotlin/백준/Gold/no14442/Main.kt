@@ -118,7 +118,7 @@ fun main() {
       }
 
       val nUsedK = K - nk
-      if (!cntValidator(cnter, nUsedK, nPos, nCnt, cnterCap)) continue@move
+      if (cnter[nPos * cnterCap + nUsedK] != EMPTY) continue@move
       cnter[nPos * cnterCap + nUsedK] = nCnt
 
       if (nPos == end) {
@@ -130,13 +130,4 @@ fun main() {
 
   w(ans)
   O.flush()
-}
-
-fun cntValidator(cnter: IntArray, usedK: Int, pos: Int, cnt: Int, cnterCap: Int): Boolean {
-  val i = pos * cnterCap
-  for (used in 0..usedK) {
-    val comp = cnter[i + used]
-    if (comp != EMPTY && cnt >= comp) return false
-  }
-  return true
 }
