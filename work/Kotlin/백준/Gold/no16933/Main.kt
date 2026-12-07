@@ -63,10 +63,8 @@ fun w(
 const val MAX_K = 10
 const val POS_SEP = MAX_K * 10
 
-const val DAY = 0
-const val NIGHT = 1
-const val DAY_PHASE_SEP = POS_SEP * 1_000_000
-const val CNT_SEP = DAY_PHASE_SEP * 10L
+const val NIGHT = 0
+const val CNT_SEP = POS_SEP * 1_000_000L
 
 const val EMPTY = 0
 val dr = intArrayOf(0, 0, -1, 1)
@@ -87,117 +85,74 @@ fun main() {
     return
   }
 
+  val dayCap = 2
   val cnterCap = K + 1
-  val cnter = IntArray(size * cnterCap)
-  fun encode(cnt: Int, dayPhase: Int, pos: Int, k: Int): Long =
-    cnt * CNT_SEP + dayPhase * DAY_PHASE_SEP + pos * POS_SEP + k
+  val cnter = IntArray(size * cnterCap * dayCap)
+  fun encodePos(cnt: Int, pos: Int, k: Int): Long =
+    cnt * CNT_SEP + pos * POS_SEP + k
+
+  fun encodeCnterPos(pos: Int, dayPhase: Int, k: Int) =
+    pos * dayCap * cnterCap + dayPhase * cnterCap + (K - k)
 
 
-  val h = MinHeap(size * cnterCap)
-  h.push(encode(1, DAY, 0, K - if (wall[0]) 1 else 0))
-  cnter[0] = 1
+  val q = LongArray(size * cnterCap * dayCap)
+  var qh = 0
+  var qt = 0
+  q[qt++] = encodePos(
+    1.also { cnter[0] = it },
+    0,
+    K - if (wall[0]) 1 else 0)
 
   var ans = -1
-  bfs@ while (h.isNotEmpty()) {
-    val cdpk = h.pop()
-    val cnt = (cdpk / CNT_SEP).toInt()
-    val dpk = (cdpk % CNT_SEP).toInt()
-    val d = dpk / DAY_PHASE_SEP
-    val pk = dpk % DAY_PHASE_SEP
-    val p = pk / POS_SEP
+  bfs@ while (qh < qt) {
+    val cpk = q[qh++]
+    val cnt = (cpk / CNT_SEP).toInt()
+    val nCnt = cnt + 1
+
+    val dayPhase = cnt % 2
+    val pk = (cpk % CNT_SEP).toInt()
+    val pos = pk / POS_SEP
     val k = pk % POS_SEP
 
-    val r = p / C
-    val c = p % C
+    val r = pos / C
+    val c = pos % C
 
     move@ for (i in 0..3) {
       val nr = r + dr[i]
       val nc = c + dc[i]
       if (nr !in 0 until R || nc !in 0 until C) continue@move
 
-      var nd = d + 1
       var nk = k
-      var nCnt = cnt + 1
       val nPos = nr * C + nc
 
       if (wall[nPos]) {
-        if (nk-- == 0) continue@move
-        if (d == NIGHT) {
-          nd++
-          nCnt++
+        if (dayPhase == NIGHT) {
+          val cPos = encodeCnterPos(pos, dayPhase, k)
+          if (cnter[cPos] == EMPTY) {
+            cnter[cPos] = nCnt
+            q[qt++] = encodePos(nCnt, pos, k)
+          }
+
+          continue@move
         }
+
+        if (nk-- == 0) continue@move
       }
 
-      val nUsedK = K - nk
-      val cnterPos = nPos * cnterCap
-      if (cnter[cnterPos + nUsedK] != EMPTY) continue@move
-      cnter[cnterPos + nUsedK] = nCnt
-
+      val cPos = encodeCnterPos(nPos, dayPhase, nk)
+      if (cnter[cPos] != EMPTY) continue@move
+      cnter[cPos] = nCnt
 
       if (nPos == end) {
         ans = nCnt
         break@bfs
-      } else h.push(encode(nCnt, nd % 2, nPos, nk))
+      } else q[qt++] = encodePos(nCnt, nPos, nk)
     }
   }
 
   w(ans)
   O.flush()
 }
-
-class MinHeap(size: Int) {
-
-  val heap = LongArray(size + 1)
-  val root = 1
-  var len = 0
-
-  fun isNotEmpty() = len > 0
-
-  fun push(v: Long) {
-    var ci = ++len
-    heap[len] = v
-    while (ci > root) {
-      val pi = ci shr 1
-      val p = heap[pi]
-      val c = heap[ci]
-      if (p > c) {
-        heap[pi] = c
-        heap[ci] = p
-        ci = pi
-      } else break
-    }
-  }
-
-  fun pop(): Long {
-    if (len == 0) return 0
-    val v = heap[root]
-    val x = heap[len--]
-
-    var pi = root
-    var ci = root shl 1
-    while (ci <= len) {
-      val ri = ci + 1
-      if (ri <= len && heap[ri] < heap[ci]) ci++
-      if (heap[ci] >= x) break
-      heap[pi] = heap[ci]
-      pi = ci
-      ci = pi shl 1
-    }
-    heap[pi] = x
-    return v
-  }
-}
-
-// ======================================================================
-
-//fun minCntValidator(cnter: IntArray, cnterPos: Int, usedK: Int, cnt: Int): Boolean {
-//  for (used in 0..usedK) {
-//    val comp = cnter[cnterPos + used]
-//    if (comp != EMPTY && cnt >= comp) return false
-//  }
-//  cnter[cnterPos + usedK] = cnt
-//  return true
-//}
 
 /**
 [IN]
@@ -209,7 +164,15 @@ class MinHeap(size: Int) {
 100
 011
 110
+[OUT]
+9
 
+[IN]
+4 4 3
+0011
+1011
+1011
+0110
 [OUT]
 9
  */
