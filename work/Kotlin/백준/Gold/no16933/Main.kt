@@ -130,7 +130,9 @@ fun main() {
 
       val nUsedK = K - nk
       val cnterPos = nPos * cnterCap
-      if (!minCntValidator(cnter, cnterPos, nUsedK, nCnt)) continue@move
+      if (cnter[cnterPos + nUsedK] != EMPTY) continue@move
+      cnter[cnterPos + nUsedK] = nCnt
+
 
       if (nPos == end) {
         ans = nCnt
@@ -141,15 +143,6 @@ fun main() {
 
   w(ans)
   O.flush()
-}
-
-fun minCntValidator(cnter: IntArray, cnterPos: Int, usedK: Int, cnt: Int): Boolean {
-  for (used in 0..usedK) {
-    val comp = cnter[cnterPos + used]
-    if (comp != EMPTY && cnt >= comp) return false
-  }
-  cnter[cnterPos + usedK] = cnt
-  return true
 }
 
 class MinHeap(size: Int) {
@@ -194,6 +187,17 @@ class MinHeap(size: Int) {
     return v
   }
 }
+
+// ======================================================================
+
+//fun minCntValidator(cnter: IntArray, cnterPos: Int, usedK: Int, cnt: Int): Boolean {
+//  for (used in 0..usedK) {
+//    val comp = cnter[cnterPos + used]
+//    if (comp != EMPTY && cnt >= comp) return false
+//  }
+//  cnter[cnterPos + usedK] = cnt
+//  return true
+//}
 
 /**
 [IN]
