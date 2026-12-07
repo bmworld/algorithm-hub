@@ -96,7 +96,6 @@ fun main() {
   bfs@ while (qh < qt) {
     cnt++
 
-    var sleeped = false
     repeat(qt - qh) {
       val d = cnt % 2 == DAY
       val pk = q[qh++]
@@ -105,6 +104,7 @@ fun main() {
       val r = p / C
       val c = p % C
 
+      var sleeped = false
       for (i in 0..3) {
         val nr = r + dr[i]
         val nc = c + dc[i]
