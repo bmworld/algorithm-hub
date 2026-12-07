@@ -60,13 +60,12 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
+const val DAY = 1
+const val EMPTY = -1
+
 const val MAX_K = 10
 const val POS_SEP = MAX_K * 10
 
-const val NIGHT = 0
-const val CNT_SEP = POS_SEP * 1_000_000L
-
-const val EMPTY = 0
 val dr = intArrayOf(0, 0, -1, 1)
 val dc = intArrayOf(1, -1, 0, 0)
 
@@ -75,82 +74,70 @@ fun main() {
   val R = i()
   val C = i()
   val K = i()
-  val size = R * C
-  val end = size - 1
-  val wall = BooleanArray(size) { isWall() }
+  val sz = R * C
+  val end = sz - 1
+  val wall = BooleanArray(sz) { isWall() }
 
-  if (size == 1) {
+  if (sz == 1) {
     w(1)
     O.flush()
     return
   }
 
-  val dayCap = 2
-  val cnterCap = K + 1
-  val cnter = IntArray(size * cnterCap * dayCap)
-  fun encodePos(cnt: Int, pos: Int, k: Int): Long =
-    cnt * CNT_SEP + pos * POS_SEP + k
+  val dCAP = 2
+  val kCAP = K + 1
+  val kCnter = IntArray(sz) { EMPTY }
+  fun move(pos: Int, k: Int): Int {
 
-  fun encodeCnterPos(pos: Int, dayPhase: Int, k: Int) =
-    pos * dayCap * cnterCap + dayPhase * cnterCap + (K - k)
+    return pos * POS_SEP + k
+  }
 
-
-  val q = LongArray(size * cnterCap * dayCap)
+  val q = IntArray(sz * kCAP * dCAP)
   var qh = 0
   var qt = 0
-  q[qt++] = encodePos(
-    1.also { cnter[0] = it },
-    0,
-    K - if (wall[0]) 1 else 0)
+  q[qt++] = move(0, K)
+  kCnter[0] = K
 
-  var ans = -1
+  var cnt = 0
   bfs@ while (qh < qt) {
-    val cpk = q[qh++]
-    val cnt = (cpk / CNT_SEP).toInt()
-    val nCnt = cnt + 1
+    cnt++
 
-    val dayPhase = cnt % 2
-    val pk = (cpk % CNT_SEP).toInt()
-    val pos = pk / POS_SEP
-    val k = pk % POS_SEP
+    repeat(qt - qh) {
+      val d = cnt % 2 == DAY
+      val pk = q[qh++]
+      val p = pk / POS_SEP
+      val k = pk % POS_SEP
+      val r = p / C
+      val c = p % C
 
-    val r = pos / C
-    val c = pos % C
+      for (i in 0..3) {
+        val nr = r + dr[i]
+        val nc = c + dc[i]
+        if (nr !in 0 until R || nc !in 0 until C) continue
 
-    move@ for (i in 0..3) {
-      val nr = r + dr[i]
-      val nc = c + dc[i]
-      if (nr !in 0 until R || nc !in 0 until C) continue@move
+        var nk = k
+        val nPos = nr * C + nc
 
-      var nk = k
-      val nPos = nr * C + nc
-
-      if (wall[nPos]) {
-        if (dayPhase == NIGHT) {
-          val cPos = encodeCnterPos(pos, dayPhase, k)
-          if (cnter[cPos] == EMPTY) {
-            cnter[cPos] = nCnt
-            q[qt++] = encodePos(nCnt, pos, k)
+        if (wall[nPos]) {
+          if (nk-- == 0) continue
+          if (!d) {
+            q[qt++] = move(p, k)
+            continue
           }
-
-          continue@move
         }
 
-        if (nk-- == 0) continue@move
+        if (nk <= kCnter[nPos]) continue
+        kCnter[nPos] = nk
+        if (nPos == end) {
+          w(cnt + 1)
+          O.flush()
+          return
+        } else q[qt++] = move(nPos, nk)
       }
-
-      val cPos = encodeCnterPos(nPos, dayPhase, nk)
-      if (cnter[cPos] != EMPTY) continue@move
-      cnter[cPos] = nCnt
-
-      if (nPos == end) {
-        ans = nCnt
-        break@bfs
-      } else q[qt++] = encodePos(nCnt, nPos, nk)
     }
   }
 
-  w(ans)
+  w(-1)
   O.flush()
 }
 
@@ -177,24 +164,4 @@ fun main() {
 9
  */
 
-//    println("[$r,$c] d=$d, k=$k, cnt=$cnt")
-//// ======================================================================
-//printArr(cnter, R, C, K)
-//// ======================================================================
-fun printArr(a: IntArray, R: Int, C: Int, K: Int) {
-  val CAP = K + 1
-  repeat(R) { r ->
-    repeat(C) { c ->
-      val pos = r * C + c
-      repeat(CAP) { k ->
-        w(a[pos * CAP + k])
-        O.write(32)
-      }
-      O.write(32)
-      O.write(32)
-
-    }
-    O.write(10)
-  }
-  O.write(10)
-}
+//      println("[$qh~$qt] [$r,$c] k=$k, cnt=$cnt (d=$d)")
