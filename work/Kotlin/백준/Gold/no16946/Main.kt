@@ -72,71 +72,54 @@ fun main() {
   val C = i()
   val sz = R * C
 
-  val wall = IntArray(sz)
-  var wallCnt = 0
-  val road = IntArray(sz)
+  val roads = IntArray(sz)
   var roadCnt = 0
 
   val map = IntArray(sz) { pos ->
     if (isWall()) {
-      wall[wallCnt++] = pos
       1
     } else {
-      road[roadCnt++] = pos
+      roads[roadCnt++] = pos
       0
     }
   }
 
   val q = IntArray(sz)
-  val roadCh = BooleanArray(sz)
-  val roadTree = IntArray(sz) { it }
-  val roadTreeSize = IntArray(sz) { 1 }
+  val ch = BooleanArray(sz)
+  val adjWalls = IntArray(sz)
 
   for (i in 0 until roadCnt) {
-    val pos = road[i]
-    if (roadCh[pos]) continue
+    val pos = roads[i]
+    if (ch[pos]) continue
 
     var qh = 0
     var qt = 0
     q[qt++] = pos
-    roadCh[pos] = true
+    ch[pos] = true
 
+    var adjWallCnt = 0
     while (qh < qt) {
       val p1 = q[qh++]
       val r = p1 / C
       val c = p1 % C
-      repeat(4) {
-        val nr = r + dr[it]
-        val nc = c + dc[it]
+      repeat(4) { dir ->
+        val nr = r + dr[dir]
+        val nc = c + dc[dir]
         if (nr !in 0 until R || nc !in 0 until C) return@repeat
         val p2 = nr * C + nc
-        if (roadCh[p2] || map[p2] == WALL) return@repeat
-        q[qt++] = p2
-        roadCh[p2] = true
-        union(p1, p2, roadTree, roadTreeSize)
+        if (ch[p2]) return@repeat
+        ch[p2] = true
+
+        if (map[p2] >= WALL) adjWalls[adjWallCnt++] = p2
+        else q[qt++] = p2
       }
     }
-  }
 
-  val roadTreeCh = HashSet<Int>(4)
-  repeat(wallCnt) { i ->
-    val p1 = wall[i]
-    val r = p1 / C
-    val c = p1 % C
-
-    repeat(4) { dir ->
-      val nr = r + dr[dir]
-      val nc = c + dc[dir]
-      if (nr !in 0 until R || nc !in 0 until C) return@repeat
-      val p2 = nr * C + nc
-      if (map[p2] >= WALL) return@repeat
-      val root = find(roadTree[p2], roadTree)
-      if (roadTreeCh.contains(root)) return@repeat
-      roadTreeCh.add(root)
-      map[p1] += roadTreeSize[root]
+    repeat(adjWallCnt) {
+      val p = adjWalls[it]
+      map[p] += qt
+      ch[p] = false
     }
-
-    roadTreeCh.clear()
   }
 
   repeat(R) { r ->
@@ -147,28 +130,4 @@ fun main() {
     O.write(10)
   }
   O.flush()
-}
-
-
-fun find(x: Int, tree: IntArray): Int {
-  val r = tree[x]
-  return if (x == r) r
-  else find(r, tree).also { tree[x] = it }
-}
-
-fun union(a: Int, b: Int, tree: IntArray, size: IntArray) {
-  var ra = find(a, tree)
-  var rb = find(b, tree)
-  if (ra == rb) return
-
-  val szA = size[ra]
-  val szB = size[rb]
-  if (szA < szB) {
-    val tmp = ra
-    ra = rb
-    rb = tmp
-  }
-
-  tree[rb] = ra
-  size[ra] += szB
 }
