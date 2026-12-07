@@ -92,7 +92,7 @@ fun main() {
     return pos * POS_SEP + k
   }
 
-  val q = IntArray(sz * kCAP * dCAP)
+  val q = IntArray(sz * kCAP * (dCAP + dr.size - 1))
   var qh = 0
   var qt = 0
   q[qt++] = move(0, K)
