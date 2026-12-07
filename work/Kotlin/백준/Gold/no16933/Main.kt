@@ -84,24 +84,19 @@ fun main() {
     return
   }
 
-  val dCAP = 2
-  val kCAP = K + 1
+  val dayCap = 2
   val kCnter = IntArray(sz) { EMPTY }
-  fun move(pos: Int, k: Int): Int {
-
-    return pos * POS_SEP + k
-  }
-
-  val q = IntArray(sz * kCAP * (dCAP + dr.size - 1))
+  val q = IntArray(sz * (K + 1) * dayCap)
   var qh = 0
   var qt = 0
-  q[qt++] = move(0, K)
+  q[qt++] = 0 * POS_SEP + K
   kCnter[0] = K
 
   var cnt = 0
   bfs@ while (qh < qt) {
     cnt++
 
+    var sleeped = false
     repeat(qt - qh) {
       val d = cnt % 2 == DAY
       val pk = q[qh++]
@@ -116,23 +111,26 @@ fun main() {
         if (nr !in 0 until R || nc !in 0 until C) continue
 
         var nk = k
-        val nPos = nr * C + nc
+        val np = nr * C + nc
 
-        if (wall[nPos]) {
+        if (wall[np]) {
           if (nk-- == 0) continue
           if (!d) {
-            q[qt++] = move(p, k)
+            if (!sleeped) {
+              sleeped = true
+              q[qt++] = p * POS_SEP + k
+            }
             continue
           }
         }
 
-        if (nk <= kCnter[nPos]) continue
-        kCnter[nPos] = nk
-        if (nPos == end) {
+        if (nk <= kCnter[np]) continue
+        kCnter[np] = nk
+        if (np == end) {
           w(cnt + 1)
           O.flush()
           return
-        } else q[qt++] = move(nPos, nk)
+        } else q[qt++] = np * POS_SEP + nk
       }
     }
   }
