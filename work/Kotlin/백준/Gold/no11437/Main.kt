@@ -95,20 +95,20 @@ fun main() {
       val diff = abs(ad - bd)
       when {
         diff == 0 -> {
-          for (jump in 0..maxJump) {
+          var jump = calcJump(ad)
+          while (jump >= 0) {
             val nap = jumpTracer[pos(jump, ap, C)]
             val nbp = jumpTracer[pos(jump, bp, C)]
-            if (nap != nbp) continue
-
-            val isLCA = jump == 0
-            if (isLCA) {
+            if (nap != nbp) {
+              ap = nap
+              bp = nbp
+            } else if (jump == 0) {
               ap = nap
               bp = nap
-            } else {
-              ap = jumpTracer[pos(jump - 1, ap, C)]
-              bp = jumpTracer[pos(jump - 1, bp, C)]
+              break@l
             }
-            break
+
+            jump--
           }
         }
         else -> {
@@ -121,7 +121,7 @@ fun main() {
             ap = bp
             bp = tp
           }
-          val jump = INT_BIN_SZ - diff.countLeadingZeroBits() - 1
+          val jump = calcJump(diff)
           bp = jumpTracer[pos(jump, bp, C)]
         }
       }
@@ -159,18 +159,19 @@ private fun trace(x: Int, jumpTracer: IntArray, tree: IntArray, C: Int, distR: I
   var dist = 1
   while (true) {
     val p = tree[c]
-    if (dist.countOneBits() == 1)
+    if (dist.countOneBits() == 1) {
       jumpTracer[pos(dist.countTrailingZeroBits(), x, C)] = p
+    }
     dist++
     if (p == ROOT) break
     c = p
   }
-
   jumpTracer[pos(distR, x, C)] = --dist
 }
 
 private fun pos(r: Int, c: Int, CAP: Int) = r * CAP + c
 private fun abs(x: Int): Int = if (x < 0) -x else x
+private fun calcJump(dist: Int) = INT_BIN_SZ - dist.countLeadingZeroBits() - 1
 
 /**
 [IN] 형제 노드 공통조상
