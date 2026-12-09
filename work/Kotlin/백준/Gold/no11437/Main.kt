@@ -3,8 +3,8 @@ package 백준.Gold.no11437
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 18
-const val OBS = 1 shl 14
+const val IBS = 1 shl 20
+const val OBS = 1 shl 15
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
@@ -70,13 +70,11 @@ fun main() {
     g[b] += a
   }
 
-  setTree(tree, g, N)
-
   val R = maxJump + 2
   val C = sz
   val distR = R - 1
   val jumpTracer = IntArray(R * C) { EMPTY }
-  repeat(N - 1) { trace(ROOT + 1 + it, jumpTracer, tree, C, distR) }
+  setTree(tree, g, N, jumpTracer, distR, C)
 
   val M = i()
   repeat(M) {
@@ -95,7 +93,7 @@ fun main() {
       val diff = abs(ad - bd)
       when {
         diff == 0 -> {
-          var jump = calcJump(ad)
+          var jump = getJump(ad)
           while (jump >= 0) {
             val nap = jumpTracer[pos(jump, ap, C)]
             val nbp = jumpTracer[pos(jump, bp, C)]
@@ -121,7 +119,7 @@ fun main() {
             ap = bp
             bp = tp
           }
-          val jump = calcJump(diff)
+          val jump = getJump(diff)
           bp = jumpTracer[pos(jump, bp, C)]
         }
       }
@@ -133,8 +131,9 @@ fun main() {
   O.flush()
 }
 
-fun setTree(tree: IntArray, g: Array<MutableList<Int>>, N: Int
-) {
+fun setTree(tree: IntArray, g: Array<MutableList<Int>>, N: Int, jumpTracer: IntArray, distR: Int,
+  C: Int) {
+
   val q = IntArray(N)
   val ch = BooleanArray(N + 1)
   var qh = 0
@@ -150,6 +149,8 @@ fun setTree(tree: IntArray, g: Array<MutableList<Int>>, N: Int
       ch[c] = true
       tree[c] = p
       q[qt++] = c
+      trace(c, jumpTracer, tree, C, distR)
+
     }
   }
 }
@@ -157,69 +158,30 @@ fun setTree(tree: IntArray, g: Array<MutableList<Int>>, N: Int
 private fun trace(x: Int, jumpTracer: IntArray, tree: IntArray, C: Int, distR: Int) {
   var c = x
   var dist = 1
-  while (true) {
+
+  l@ while (c != ROOT) {
     val p = tree[c]
     if (dist.countOneBits() == 1) {
-      jumpTracer[pos(dist.countTrailingZeroBits(), x, C)] = p
-    }
-    dist++
-    if (p == ROOT) break
+      val jump = dist++.countTrailingZeroBits()
+      jumpTracer[pos(jump, x, C)] = p
+
+      val pd = jumpTracer[pos(distR, p, C)]
+      if (pd != EMPTY) {
+        dist += pd
+        repeat(getJump(pd)) { pj ->
+          jumpTracer[pos(pj + 1, x, C)] = jumpTracer[pos(pj, p, C)]
+        }
+        break@l
+      }
+
+    } else dist++
+
     c = p
   }
+
   jumpTracer[pos(distR, x, C)] = --dist
 }
 
-private fun pos(r: Int, c: Int, CAP: Int) = r * CAP + c
+private fun pos(jump: Int, x: Int, CAP: Int) = jump * CAP + x
 private fun abs(x: Int): Int = if (x < 0) -x else x
-private fun calcJump(dist: Int) = INT_BIN_SZ - dist.countLeadingZeroBits() - 1
-
-/**
-[IN] 형제 노드 공통조상
-5
-1 5
-5 2
-5 3
-3 4
-2
-2 3
-2 4
-[OUT]
-5
-5
-
-
-[IN]
-9
-5 3
-2 4
-2 6
-7 2
-4 8
-4 9
-1 4
-3 4
-4
-4 1
-5 7
-2 7
-6 3
-[OUT]
-1
-4
-2
-4
-
-
-
- */
-
-//
-//// ======================================================================
-//repeat(R) { r ->
-//  print("[$r] ")
-//  repeat(C - 1) { j ->
-//    print("${jumpTracer[pos(r, j + 1, C)]} ")
-//  }
-//  println()
-//}
-//// ======================================================================
+private fun getJump(dist: Int) = INT_BIN_SZ - dist.countLeadingZeroBits() - 1
