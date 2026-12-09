@@ -53,6 +53,7 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
+const val EMPTY = -1
 fun main() {
   val N = i()
   val a = i()
@@ -66,38 +67,32 @@ fun main() {
   }
 
   var ans = -1
-  val aCh = IntArray(N)
-  val at = traceRoot(a, aCh, tree)
 
-  var cur = b
-  var bi = 0
-  l@ while (bi < N) {
-    for (ai in 0 until at) {
-      if (cur == aCh[ai]) {
-        ans = ai + bi
-        break@l
-      }
+  val aDists = IntArray(N + 1) { EMPTY }
+  var cur = a
+  var dist = 0
+  while (true) {
+    aDists[cur] = dist++
+    val p = tree[cur]
+    if (p == cur) break
+    cur = p
+  }
+
+  cur = b
+  dist = 0
+  while (true) {
+    val d = aDists[cur]
+    if (d != EMPTY) {
+      ans = d + dist
+      break
     }
-    val nxt = tree[cur]
-    if (cur == nxt) break@l
-    cur = nxt
-    bi++
+
+    val p = tree[cur]
+    if (p == cur) break
+    cur = p
+    dist++
   }
 
   w(ans)
   O.flush()
-}
-
-private fun traceRoot(x: Int, ch: IntArray, tree: IntArray): Int {
-  val N = ch.size
-  var cnt = 0
-  var prnt = x
-  while (cnt < N) {
-    ch[cnt++] = prnt
-    val r = tree[prnt]
-    if (r == prnt) break
-    prnt = r
-  }
-
-  return cnt
 }
