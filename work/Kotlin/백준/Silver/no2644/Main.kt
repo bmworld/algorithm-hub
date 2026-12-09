@@ -65,17 +65,17 @@ fun main() {
     tree[c] = p
   }
 
-  val aTracer = IntArray(N)
-  val at = traceRoot(a, aTracer, tree)
+  val aCh = IntArray(N)
+  val at = traceRoot(a, aCh, tree)
+  val bCh = IntArray(N)
+  val bt = traceRoot(b, bCh, tree)
 
-  val bTracer = IntArray(N)
-  val bt = traceRoot(b, bTracer, tree)
   var ans = -1
-  for (ai in 0 until at) {
-    val ap = aTracer[ai]
-    for (bi in 0 until bt) if (ap == bTracer[bi]) {
+  l@ for (ai in 0 until at) {
+    val ap = aCh[ai]
+    for (bi in 0 until bt) if (ap == bCh[bi]) {
       ans = ai + bi
-      break
+      break@l
     }
   }
 
@@ -83,12 +83,12 @@ fun main() {
   O.flush()
 }
 
-private fun traceRoot(x: Int, tracer: IntArray, tree: IntArray): Int {
-  val N = tracer.size
+private fun traceRoot(x: Int, ch: IntArray, tree: IntArray): Int {
+  val N = ch.size
   var cnt = 0
   var prnt = x
   while (cnt < N) {
-    tracer[cnt++] = prnt
+    ch[cnt++] = prnt
     val r = tree[prnt]
     if (r == prnt) break
     prnt = r
