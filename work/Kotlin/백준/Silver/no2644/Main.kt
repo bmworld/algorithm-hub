@@ -65,18 +65,23 @@ fun main() {
     tree[c] = p
   }
 
+  var ans = -1
   val aCh = IntArray(N)
   val at = traceRoot(a, aCh, tree)
-  val bCh = IntArray(N)
-  val bt = traceRoot(b, bCh, tree)
 
-  var ans = -1
-  l@ for (ai in 0 until at) {
-    val ap = aCh[ai]
-    for (bi in 0 until bt) if (ap == bCh[bi]) {
-      ans = ai + bi
-      break@l
+  var cur = b
+  var bi = 0
+  l@ while (bi < N) {
+    for (ai in 0 until at) {
+      if (cur == aCh[ai]) {
+        ans = ai + bi
+        break@l
+      }
     }
+    val nxt = tree[cur]
+    if (cur == nxt) break@l
+    cur = nxt
+    bi++
   }
 
   w(ans)
