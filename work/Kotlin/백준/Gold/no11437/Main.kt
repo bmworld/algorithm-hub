@@ -54,20 +54,29 @@ fun w(
 }
 
 const val EMPTY = -1
-const val ROOT = 1
+const val R = 1
 fun main() {
   val N = i()
+  val g = Array(N + 1) { mutableListOf<Int>() }
   val tree = IntArray(N + 1) { it }
-  repeat(N - 1) {
-    var p = i()
-    var c = i()
-    if (p > c) {
-      val t = p
-      p = c
-      c = t
-    }
+  tree[R] = R
+  val ch = BooleanArray(tree.size)
+  ch[R] = true
+  val q = IntArray(N)
 
-    tree[c] = p
+  repeat(N - 1) {
+    val a = i()
+    val b = i()
+    g[a] += b
+    g[b] += a
+
+    val ra = findR(a, tree)
+    val rb = findR(b, tree)
+
+    when {
+      ra == R -> setTree(tree, ch, q, g, a)
+      rb == R -> setTree(tree, ch, q, g, b)
+    }
   }
 
   val tracer = IntArray(N + 1) { EMPTY }
@@ -77,7 +86,7 @@ fun main() {
     val b = i()
     trace(a, tracer, tree, false)
 
-    var ans = ROOT
+    var ans = R
     var cur = b
     var dist = 0
     while (true) {
@@ -94,21 +103,80 @@ fun main() {
     }
 
     w(ans)
-
     trace(a, tracer, tree, true)
   }
 
   O.flush()
 }
 
+fun findR(x: Int, tree: IntArray): Int {
+  val r = tree[x]
+  return if (x == r) r
+  else findR(r, tree)
+}
+
+fun setTree(tree: IntArray, ch: BooleanArray, q: IntArray, g: Array<MutableList<Int>>, x: Int
+) {
+  var qh = 0
+  var qt = 0
+  q[qt++] = x
+  ch[x] = true
+  while (qh < qt) {
+    val p = q[qh++]
+    for (c in g[p]) if (!ch[c] && tree[c] == c) {
+      ch[c] = true
+      tree[c] = p
+      q[qt++] = c
+    }
+  }
+}
+
 private fun trace(x: Int, tracer: IntArray, tree: IntArray, rollback: Boolean): Int {
   var cur = x
-  var dist = 0
+  var dist = 1
   while (true) {
     tracer[cur] = if (rollback) EMPTY else dist++
     val p = tree[cur]
-    if (p == cur) break
+    if (cur == p) break
     cur = p
   }
   return dist
 }
+
+/**
+[IN] 형제 노드 공통조상
+5
+1 5
+5 2
+5 3
+3 4
+2
+2 3
+2 4
+[OUT]
+5
+5
+
+
+[IN]
+9
+5 3
+2 4
+2 6
+7 2
+4 8
+4 9
+1 4
+3 4
+4
+4 1
+5 7
+2 7
+6 3
+[OUT]
+1
+4
+2
+4
+
+ */
