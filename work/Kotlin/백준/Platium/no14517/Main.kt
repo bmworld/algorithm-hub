@@ -41,33 +41,35 @@ fun w(
 
 private const val a: Byte = 97
 const val CAP = 10_007
+const val PAL = 1
 const val MAX_LEN = 1_000
 fun main() {
   var b: Byte
   val str = ByteArray(MAX_LEN)
   var N = 0
   while (r().also { b = it } >= a) str[N++] = b
-  val end = N - 1
 
-  val ch = IntArray(N * N) { pos -> if (pos / N == pos % N) 1 else 0 }
-  fun pos(l: Int, r: Int) = l * N + r
+  val dp = IntArray(N) { PAL }
+  for (l in N - 2 downTo 0) {
+    var chld = 0
+    for (r in l + 1 until N) {
+      val rght = dp[r]
+      val left = dp[r - 1]
+      var sides = left + rght
+      if (sides >= CAP) sides -= CAP
 
-  for (l in end - 1 downTo 0) {
-    for (r in l + 1..end) {
-      val chld = ch[pos(l + 1, r - 1)]
-      var side = ch[pos(l, r - 1)] + ch[pos(l + 1, r)]
-      if (side >= CAP) side -= CAP
-
-      ch[pos(l, r)] =
-        if (str[l] == str[r]) (1 + side) % CAP
-        else {
-          if (side < chld) side += CAP
-          side - chld
+      dp[r] =
+        if (str[l] == str[r]) {
+          if (sides + PAL == CAP) 0 else sides + PAL
+        } else {
+          if (sides < chld) sides += CAP
+          sides - chld
         }
+      chld = rght
     }
   }
 
-  w(ch[pos(0, end)])
+  w(dp[N - 1])
   O.flush()
 }
 
