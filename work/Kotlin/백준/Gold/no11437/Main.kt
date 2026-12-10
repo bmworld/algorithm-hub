@@ -73,8 +73,8 @@ fun main() {
   val R = maxJump + 2
   val C = sz
   val distR = R - 1
-  val jumpTracer = IntArray(R * C) { EMPTY }
-  setTree(tree, g, N, jumpTracer, distR, C)
+  val tracer = IntArray(R * C) { EMPTY }
+  setTree(tree, tracer, g, N, C, distR)
 
   val M = i()
   repeat(M) {
@@ -88,15 +88,15 @@ fun main() {
     var ap = a
     var bp = b
     l@ while (ap != bp) {
-      var ad = jumpTracer[pos(distR, ap, C)]
-      var bd = jumpTracer[pos(distR, bp, C)]
+      val ad = tracer[pos(distR, ap, C)]
+      val bd = tracer[pos(distR, bp, C)]
       val diff = abs(ad - bd)
       when {
         diff == 0 -> {
           var jump = getJump(ad)
           while (jump >= 0) {
-            val nap = jumpTracer[pos(jump, ap, C)]
-            val nbp = jumpTracer[pos(jump, bp, C)]
+            val nap = tracer[pos(jump, ap, C)]
+            val nbp = tracer[pos(jump, bp, C)]
             if (nap != nbp) {
               ap = nap
               bp = nbp
@@ -111,16 +111,11 @@ fun main() {
         }
         else -> {
           if (ad > bd) {
-            val td = ad
-            ad = bd
-            bd = td
-
             val tp = ap
             ap = bp
             bp = tp
           }
-          val jump = getJump(diff)
-          bp = jumpTracer[pos(jump, bp, C)]
+          bp = tracer[pos(getJump(diff), bp, C)]
         }
       }
     }
@@ -129,10 +124,16 @@ fun main() {
   }
 
   O.flush()
+
 }
 
-fun setTree(tree: IntArray, g: Array<MutableList<Int>>, N: Int, jumpTracer: IntArray, distR: Int,
-  C: Int) {
+fun setTree(
+  tree: IntArray,
+  tracer: IntArray,
+  g: Array<MutableList<Int>>,
+  N: Int,
+  C: Int,
+  distR: Int) {
 
   val q = IntArray(N)
   val ch = BooleanArray(N + 1)
@@ -149,39 +150,59 @@ fun setTree(tree: IntArray, g: Array<MutableList<Int>>, N: Int, jumpTracer: IntA
       ch[c] = true
       tree[c] = p
       q[qt++] = c
-      trace(c, jumpTracer, tree, C, distR)
-
+      trace(c, tracer, tree, C, distR)
     }
   }
 }
 
-private fun trace(x: Int, jumpTracer: IntArray, tree: IntArray, C: Int, distR: Int) {
-  var c = x
-  var dist = 1
+private fun trace(x: Int, tracer: IntArray, tree: IntArray, CAP: Int, distR: Int) {
+  var p = tree[x]
+  val pDist = tracer[pos(distR, p, CAP)]
+  val dist = 1 + pDist
 
-  l@ while (c != ROOT) {
-    val p = tree[c]
-    if (dist.countOneBits() == 1) {
-      val jump = dist++.countTrailingZeroBits()
-      jumpTracer[pos(jump, x, C)] = p
-
-      val pd = jumpTracer[pos(distR, p, C)]
-      if (pd != EMPTY) {
-        dist += pd
-        repeat(getJump(pd)) { pj ->
-          jumpTracer[pos(pj + 1, x, C)] = jumpTracer[pos(pj, p, C)]
-        }
-        break@l
-      }
-
-    } else dist++
-
-    c = p
+  tracer[pos(0, x, CAP)] = p
+  repeat(getJump(dist)) { pj ->
+    val pp = tracer[pos(pj, p, CAP)]
+    tracer[pos(pj + 1, x, CAP)] = pp
+    p = pp
   }
 
-  jumpTracer[pos(distR, x, C)] = --dist
+  tracer[pos(distR, x, CAP)] = dist
 }
 
 private fun pos(jump: Int, x: Int, CAP: Int) = jump * CAP + x
 private fun abs(x: Int): Int = if (x < 0) -x else x
 private fun getJump(dist: Int) = INT_BIN_SZ - dist.countLeadingZeroBits() - 1
+
+/**
+[IN]
+15
+1 2
+2 3
+3 4
+4 5
+5 6
+6 7
+7 8
+8 9
+9 10
+10 11
+11 12
+12 13
+10 14
+14 15
+6
+13 15
+13 8
+15 12
+14 9
+13 11
+12 15
+[OUT]
+10
+8
+10
+9
+11
+10
+ */
