@@ -57,23 +57,38 @@ fun w(
 fun main() {
 
   val N = i()
-  val bases = mutableListOf<Int>()
-  var x = 1
-  while (x * x <= N) bases.add(x++)
+  val sz = N + 1
+  val bases = IntArray(sz)
+  val sqrds = IntArray(sz)
+  val minBases = IntArray(sz)
+  minBases[1] = 1
 
-  val cnter = IntArray(N + 1) { it }
+  var b = 1
+  var s = 1
+  while (s <= N) {
+    sqrds[b] = s
+    bases[s] = b
+    val curB = b++
+    val ns = b * b
+    for (i in s until minOf(ns, sz)) minBases[i] = curB
+    s = ns
+  }
 
-  for (n in 4..N) {
-    var minCnt = n
-    for (i in bases.lastIndex downTo 0) {
-      val b = bases[i]
-      val sqrd = b * b
-      if (sqrd > n) continue
-      val rmn = n - sqrd
+  val cnter = IntArray(sz) { it }
+
+  for (x in 4..N) {
+    var minCnt = x
+    val minBase = minBases[x]
+
+    for (b in minBase downTo 1) {
+      val s = sqrds[b]
+      if (s == 0) continue
+      val rmn = x - s
       val nxt = 1 + cnter[rmn]
       if (nxt < minCnt) minCnt = minOf(minCnt, nxt)
+      if (minCnt == 1) break
     }
-    cnter[n] = minCnt
+    cnter[x] = minCnt
   }
 
   w(cnter[N])
