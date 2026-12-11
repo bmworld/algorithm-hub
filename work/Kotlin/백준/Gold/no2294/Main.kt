@@ -70,59 +70,37 @@ fun main() {
     }
   }
 
-  if (cSz == 0) {
-    w(IMPOSSIBLE)
-    O.flush()
-    return
-  }
-
-  qs(c, 0, cSz - 1)
-
   val dp = IntArray(K + 1) { EMPTY }
-  dp[0] = 0
+    .also {
+      it[0] = 0
 
-  var ci = -1
-  for (k in c[0]..K) {
-    if (ch[k]) ci++
-
-    repeat(ci + 1) {
-      val i = ci - it
-      val x = c[i]
-      val rmn = k - x
-      val rc = dp[rmn]
-      if (rc == EMPTY) return@repeat
-      dp[k] = minOf(dp[k], 1 + rc)
+      repeat(K) { i ->
+        val k = 1 + i
+        repeat(cSz) { j ->
+          val x = c[j]
+          val rmn = k - x
+          if (rmn < 0) return@repeat
+          val rc = it[rmn]
+          if (rc == EMPTY) return@repeat
+          it[k] = minOf(it[k], 1 + rc)
+        }
+      }
     }
-  }
 
   w(if (dp[K] == EMPTY) IMPOSSIBLE else dp[K])
   O.flush()
 }
 
-fun qs(
-  a: IntArray,
-  l: Int,
-  r: Int,
-) {
-  if (l >= r) return
-  val p = (l + r) shr 1
-  val piv = a[p]
-  swap(a, p, r)
+/**
+[IN]
+5 72
+4
+16
+22
+20
+32
+[OUT]
+3
+ */
 
-  var m = l
-  for (i in l until r) if (a[i] < piv) swap(a, m++, i)
-  if (piv < a[m]) swap(a, m, r)
-
-  qs(a, l, m - 1)
-  qs(a, m + 1, r)
-}
-
-fun swap(
-  a: IntArray,
-  i: Int,
-  j: Int,
-) {
-  val tmp = a[i]
-  a[i] = a[j]
-  a[j] = tmp
-}
+//    println("dp[$k] ${dp[k]}")
