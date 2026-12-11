@@ -54,29 +54,44 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-val MAX_BASE = 317
 fun main() {
 
-  var N = i()
-  val bases = IntArray(MAX_BASE + 1)
-  bases[1] = 1
+  val N = i()
+  val bases = mutableListOf<Int>()
+  var x = 1
+  while (x * x <= N) bases.add(x++)
 
-  var x = 2
-  while (x * x <= N) {
-    bases[x] = x * x
-    x++
+  val cnter = IntArray(N + 1) { it }
+
+  for (n in 4..N) {
+    var minCnt = n
+    for (i in bases.lastIndex downTo 0) {
+      val b = bases[i]
+      val sqrd = b * b
+      if (sqrd > n) continue
+      val rmn = n - sqrd
+      val nxt = 1 + cnter[rmn]
+      if (nxt < minCnt) minCnt = minOf(minCnt, nxt)
+      else break
+
+    }
+    cnter[n] = minCnt
   }
 
-  var ans = 0
-  for (n in --x downTo 1) {
-    val sqrd = bases[n]
-    if (sqrd <= N) {
-      val t = N / sqrd
-      N -= sqrd * t
-      ans += t
-    } else if (N == 0) break
-  }
-
-  w(ans)
+  w(cnter[N])
   O.flush()
 }
+
+//      println("[$N] = $n ($sqrd)")
+
+/**
+[IN]
+42
+[OUT]
+3
+
+[IN]
+78
+[OUT]
+3
+ */
