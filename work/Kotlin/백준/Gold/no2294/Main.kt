@@ -54,7 +54,7 @@ fun w(
 }
 
 const val IMPOSSIBLE = -1
-const val INF = Int.MAX_VALUE
+const val EMPTY = Int.MAX_VALUE
 fun main() {
 
   val N = i()
@@ -78,7 +78,7 @@ fun main() {
 
   qs(c, 0, cSz - 1)
 
-  val dp = IntArray(K + 1) { INF }
+  val dp = IntArray(K + 1) { EMPTY }
   dp[0] = 0
 
   var ci = -1
@@ -88,18 +88,14 @@ fun main() {
     repeat(ci + 1) {
       val i = ci - it
       val x = c[i]
-      val maxCCnt = k / x
-      repeat(maxCCnt) {
-        val cc = maxCCnt - it
-        val rmn = k - (x * cc)
-        val rc = dp[rmn]
-        if (rmn > 0 && rc == INF) return@repeat
-        dp[k] = minOf(dp[k], cc + rc)
-      }
+      val rmn = k - x
+      val rc = dp[rmn]
+      if (rc == EMPTY) return@repeat
+      dp[k] = minOf(dp[k], 1 + rc)
     }
   }
 
-  w(if (dp[K] == INF) IMPOSSIBLE else dp[K])
+  w(if (dp[K] == EMPTY) IMPOSSIBLE else dp[K])
   O.flush()
 }
 
@@ -130,17 +126,3 @@ fun swap(
   a[i] = a[j]
   a[j] = tmp
 }
-
-/**
-[IN]
-5 72
-4
-16
-22
-20
-32
-[OUT]
-3
- */
-
-//    println("dp[$k] ${dp[k]}")
