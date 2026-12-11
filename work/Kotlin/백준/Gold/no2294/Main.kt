@@ -3,7 +3,7 @@ package 백준.Gold.no2294
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 10
+const val IBS = 1 shl 7
 const val OBS = 1 shl 4
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -53,41 +53,27 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-const val IMPOSSIBLE = -1
-const val EMPTY = Int.MAX_VALUE
+const val MAX = 100_000
 fun main() {
 
   val N = i()
   val K = i()
-  val ch = BooleanArray(K + 1)
-  val c = IntArray(N)
-  var cSz = 0
+  val ch = BooleanArray(MAX + 1)
+  val dp = IntArray(K + 1) { K + 1 }
+  dp[0] = 0
+
   repeat(N) {
     val x = i()
-    if (x <= K && !ch[x]) {
-      ch[x] = true
-      c[cSz++] = x
+    if (ch[x]) return@repeat
+    ch[x] = true
+
+    repeat(K - x + 1) {
+      val k = x + it
+      dp[k] = minOf(dp[k], dp[k - x] + 1)
     }
   }
 
-  val dp = IntArray(K + 1) { EMPTY }
-    .also {
-      it[0] = 0
-
-      repeat(K) { i ->
-        val k = 1 + i
-        repeat(cSz) { j ->
-          val x = c[j]
-          val rmn = k - x
-          if (rmn < 0) return@repeat
-          val rc = it[rmn]
-          if (rc == EMPTY) return@repeat
-          it[k] = minOf(it[k], 1 + rc)
-        }
-      }
-    }
-
-  w(if (dp[K] == EMPTY) IMPOSSIBLE else dp[K])
+  w(if (dp[K] > K) -1 else dp[K])
   O.flush()
 }
 
@@ -103,4 +89,4 @@ fun main() {
 3
  */
 
-//    println("dp[$k] ${dp[k]}")
+//          println("[$x] dp[$k] vs ${dp[k - x] + 1}")
