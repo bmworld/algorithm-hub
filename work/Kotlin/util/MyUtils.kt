@@ -142,7 +142,7 @@ fun swap(
   a[j] = tmp
 }
 
-fun qs(
+fun qs3w(
   a: IntArray,
   l: Int,
   r: Int,
@@ -166,6 +166,23 @@ fun qs(
   qs(a, pr + 1, r)
 }
 
+fun qs(
+  a: IntArray,
+  l: Int,
+  r: Int,
+) {
+  if (l >= r) return
+  val p = (l + r) shr 1
+  val piv = a[p]
+  swap(a, p, r)
+
+  var m = l
+  for (i in l until r) if (a[i] < piv) swap(a, m++, i)
+  if (piv < a[m]) swap(a, m, r)
+
+  qs(a, l, m - 1)
+  qs(a, m + 1, r)
+}
 
 class MinHeap(size: Int) {
 
