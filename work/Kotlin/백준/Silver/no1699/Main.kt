@@ -72,8 +72,6 @@ fun main() {
       val rmn = n - sqrd
       val nxt = 1 + cnter[rmn]
       if (nxt < minCnt) minCnt = minOf(minCnt, nxt)
-      else break
-
     }
     cnter[n] = minCnt
   }
@@ -82,8 +80,6 @@ fun main() {
   O.flush()
 }
 
-//      println("[$N] = $n ($sqrd)")
-
 /**
 [IN]
 42
@@ -91,7 +87,7 @@ fun main() {
 3
 
 [IN]
-78
+88
 [OUT]
 3
  */
