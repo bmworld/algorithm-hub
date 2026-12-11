@@ -60,33 +60,29 @@ fun main() {
   val sz = N + 1
   val bases = IntArray(sz)
   val sqrds = IntArray(sz)
-  val minBases = IntArray(sz)
-  minBases[1] = 1
 
   var b = 1
   var s = 1
   while (s <= N) {
     sqrds[b] = s
-    bases[s] = b
-    val curB = b++
+    bases[s] = b++
     val ns = b * b
-    for (i in s until minOf(ns, sz)) minBases[i] = curB
     s = ns
   }
 
   val cnter = IntArray(sz) { it }
 
-  for (x in 4..N) {
+  var base = 1
+  for (x in (base + 1) * (base + 1)..N) {
+    if (bases[x] > 0) base++
     var minCnt = x
-    val minBase = minBases[x]
-
-    for (b in minBase downTo 1) {
+    for (b in base downTo 1) {
       val s = sqrds[b]
       if (s == 0) continue
       val rmn = x - s
       val nxt = 1 + cnter[rmn]
       if (nxt < minCnt) minCnt = minOf(minCnt, nxt)
-      if (minCnt == 1) break
+      if (minCnt <= 2) break
     }
     cnter[x] = minCnt
   }
