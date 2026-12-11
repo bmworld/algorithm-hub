@@ -53,7 +53,6 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-const val EMPTY = 0
 const val IMPOSSIBLE = -1
 const val INF = Int.MAX_VALUE
 fun main() {
@@ -62,40 +61,45 @@ fun main() {
   val K = i()
   val ch = BooleanArray(K + 1)
   val c = IntArray(N)
-  var ci = 0
+  var cSz = 0
   repeat(N) {
     val x = i()
     if (x <= K && !ch[x]) {
       ch[x] = true
-      c[ci++] = x
+      c[cSz++] = x
     }
   }
 
-  if (ci == 0) {
+  if (cSz == 0) {
     w(IMPOSSIBLE)
     O.flush()
     return
   }
 
-  qs(c, 0, ci - 1)
+  qs(c, 0, cSz - 1)
 
   val dp = IntArray(K + 1) { INF }
   dp[0] = 0
 
-  var i = IMPOSSIBLE
+  var ci = -1
   for (k in c[0]..K) {
-    if (ch[k]) i++
-    for (j in i downTo 0) {
-      val x = c[j]
-      val rmn = k % x
-      val rCnt = dp[rmn]
-      if (rmn > 0 && rCnt == INF) continue
-      dp[k] = minOf(dp[k], k / x + rCnt)
+    if (ch[k]) ci++
+
+    repeat(ci + 1) {
+      val i = ci - it
+      val x = c[i]
+      val maxCCnt = k / x
+      repeat(maxCCnt) {
+        val cc = maxCCnt - it
+        val rmn = k - (x * cc)
+        val rc = dp[rmn]
+        if (rmn > 0 && rc == INF) return@repeat
+        dp[k] = minOf(dp[k], cc + rc)
+      }
     }
   }
 
-  val ans = dp[K]
-  w(if (ans == INF) IMPOSSIBLE else ans)
+  w(if (dp[K] == INF) IMPOSSIBLE else dp[K])
   O.flush()
 }
 
@@ -126,5 +130,17 @@ fun swap(
   a[i] = a[j]
   a[j] = tmp
 }
+
+/**
+[IN]
+5 72
+4
+16
+22
+20
+32
+[OUT]
+3
+ */
 
 //    println("dp[$k] ${dp[k]}")
