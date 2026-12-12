@@ -53,29 +53,35 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
+const val MP = 1_000
+const val MN = -MP
 fun main() {
 
   val N = i()
   var M = i()
+  val neg = if (M < 0) {
+    M = -M
+    true
+  } else false
 
-  val ps = IntArray(N)
-  var pi = 0
-  val ns = IntArray(N)
-  var ni = 0
+  fun cPos(x: Int): Int = x - MN
+  val ch = BooleanArray(-MN + MP + 1)
+  ch[cPos(0)] = true
+
+  val c = IntArray(N)
+  var cSz = 0
 
   var Mp = 0
   var Mn = 0
   repeat(N) {
-    val x = i()
-    if (x == 0) return@repeat
+    val x = i() * if (neg) -1 else 1
+    val cp = cPos(x)
+    if (ch[cp]) return@repeat
+    ch[cp] = true
 
-    if (x > 0) {
-      ps[pi++] = x
-      if (x > Mp) Mp = x
-    } else {
-      ns[ni++] = x
-      if (x < Mn) Mn = x
-    }
+    c[cSz++] = x
+    if (x > Mp) Mp = x
+    if (x < Mn) Mn = x
   }
 
   if (M == 0) {
@@ -88,47 +94,43 @@ fun main() {
     return
   }
 
-  val mp = maxOf(M, Mp)
-  val mn = minOf(M, Mn)
+  val mp = maxOf(1, M, Mp)
+  val mn = minOf(-1, M, Mn)
   val mrgn = -mn * mp
-  val end = mrgn + if (M > 0) mp else -mn
-  val INF = 1 + end
+  val INF = 1 + mrgn
+  val dp = IntArray(2 * mrgn + 1) { INF }
+  fun pos(x: Int): Int = x + mrgn
+  dp[pos(0)] = 0
 
-  val dp = IntArray(1 + end) { INF }
-  dp[0] = 0
+  l@ for (c1 in 1..maxOf(mp, -mn))
+    for (i in 0 until cSz) {
+      val m = c1 * c[i]
+      if (abs(m) > mrgn || c1 >= dp[pos(m)]) continue
 
-  if (M > 0) {
-    repeat(pi) { i ->
-      val x = ps[i]
-      for (k in x..end)
-        dp[k] = minOf(dp[k], dp[k - x] + 1)
-    }
+      dp[pos(m)] = c1
+      if (m == M) break@l
 
-    repeat(ni) { i ->
-      val x = ns[i]
-      for (k in end + x downTo M)
-        dp[k] = minOf(dp[k], dp[k - x] + 1)
-    }
-
-  } else {
-
-    M = -M
-
-    repeat(ni) { i ->
-      val x = -ns[i]
-      for (k in x..end)
-        dp[k] = minOf(dp[k], dp[k - x] + 1)
-    }
-
-    repeat(pi) { i ->
-      val x = -ps[i]
-      for (k in end + x downTo M) {
-        dp[k] = minOf(dp[k], dp[k - x] + 1)
+      val c2 = dp[pos(M - m)]
+      if (c2 != INF) {
+        dp[pos(M)] = c1 + c2
+        break@l
       }
     }
-  }
 
-  w(if (dp[M] >= INF) -1 else dp[M])
-
+  val ans = dp[pos(M)]
+  w(if (ans == INF) -1 else ans)
   O.flush()
 }
+
+fun abs(x: Int): Int = if (x < 0) -x else x
+
+/**
+[I]
+2 1
+33 -34
+[O]
+65
+ */
+
+//  println("MN=$mn, MP=$mp, mrgn=$mrgn")
+//  println("dp[$m] $c1 and dp[${M - m}] $c2")
