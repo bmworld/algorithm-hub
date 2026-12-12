@@ -53,8 +53,10 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
+const val MAX_M = 10_000
 const val MP = 1_000
 const val MN = -MP
+const val NOT_FOUND = -1
 fun main() {
 
   val N = i()
@@ -96,29 +98,42 @@ fun main() {
 
   val mp = maxOf(1, M, Mp)
   val mn = minOf(-1, M, Mn)
-  val mrgn = -mn * mp
+  val mrgn = MAX_M + MP
   val INF = 1 + mrgn
   val dp = IntArray(2 * mrgn + 1) { INF }
   fun pos(x: Int): Int = x + mrgn
   dp[pos(0)] = 0
 
-  l@ for (c1 in 1..maxOf(mp, -mn))
-    for (i in 0 until cSz) {
-      val m = c1 * c[i]
-      if (abs(m) > mrgn || c1 >= dp[pos(m)]) continue
+  var ans = NOT_FOUND
+  fun dfs(s: Int, cnt: Int, accM: Int) {
+    val accCnt = cnt * (s + 1)
 
-      dp[pos(m)] = c1
-      if (m == M) break@l
-
-      val c2 = dp[pos(M - m)]
-      if (c2 != INF) {
-        dp[pos(M)] = c1 + c2
-        break@l
+    for (i in s until cSz) {
+      if (ans != NOT_FOUND) return
+      val m = cnt * c[i] + accM
+      if (abs(m) > mrgn || m >= dp[pos(m)]) continue
+      dp[pos(m)] = accCnt
+      if (m == M) {
+        ans = accCnt
+        return
       }
-    }
 
-  val ans = dp[pos(M)]
-  w(if (ans == INF) -1 else ans)
+      if (abs(M - m) <= mrgn) {
+        val rmnCnt = dp[pos(M - m)]
+        if (rmnCnt != INF) {
+          ans = accCnt + rmnCnt
+          return
+        }
+      }
+
+      dfs(i + 1, cnt, m)
+    }
+  }
+
+  l@ for (cnt in 1..maxOf(mp, -mn, M))
+    dfs(0, cnt, 0)
+
+  w(ans)
   O.flush()
 }
 
@@ -130,7 +145,13 @@ fun abs(x: Int): Int = if (x < 0) -x else x
 33 -34
 [O]
 65
+
+[I]
+3 19
+4 6 9
+[O]
+3
  */
 
 //  println("MN=$mn, MP=$mp, mrgn=$mrgn")
-//  println("dp[$m] $c1 and dp[${M - m}] $c2")
+//      println("[s=$s] [cnt=$cnt] [acc=$accM] i=$i, cur=$m, mrgn=$mrgn")
