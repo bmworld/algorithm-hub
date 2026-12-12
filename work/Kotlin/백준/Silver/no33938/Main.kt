@@ -53,63 +53,63 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-
+const val MAX_N = 1_000
+const val MIN_N = -MAX_N
 fun main() {
 
   val N = i()
   val M = i()
 
-  val psts = IntArray(N)
+  val ps = IntArray(N)
   var pi = 0
-  val negs = IntArray(N)
+  val ns = IntArray(N)
   var ni = 0
 
-  var maxPstX = 0
-  var maxNegX = 0
+  var Mp = 0
+  var Mn = 0
   repeat(N) {
     val x = i()
+    if (x == 0) return@repeat
+
     if (x > 0) {
-      psts[pi++] = x
-      if (x > maxPstX) maxPstX = x
-    } else if (x < 0) {
-      negs[ni++] = x
-      if (x < maxNegX) maxNegX = x
+      ps[pi++] = x
+      if (x > Mp) Mp = x
+    } else {
+      ns[ni++] = x
+      if (x < Mn) Mn = x
     }
   }
 
-  if (M == 0 || M < 0 && maxNegX >= 0 || M > 0 && maxPstX <= 0) {
+  if (M == 0 || M < 0 && Mn >= 0 || M > 0 && Mp <= 0) {
     w(0)
     O.flush()
     return
   }
 
-  val maxNeg = minOf(M, maxNegX)
-  val maxPst = maxOf(M, maxPstX)
-  val endOfNeg = maxNeg - maxOf(-maxNegX, maxPstX)
-  val endOfPst = maxPst + maxOf(-maxNegX, maxPstX)
-  val INF = 1 + maxOf(-endOfNeg, endOfPst)
+  val mp = maxOf(M, Mp)
+  val mn = minOf(M, Mn)
+  val eop = mp + MAX_N
+  val eon = mn + MIN_N
+  val INF = 1 + maxOf(-eon, eop)
 
-
-  fun pos(x: Int): Int = x - endOfNeg
+  fun pos(x: Int): Int = x - eon
   val m = pos(M)
-  val l = pos(endOfNeg)
-  val r = pos(endOfPst)
+  val l = pos(eon)
+  val r = pos(eop)
 
-  val dp = IntArray(1 + r) { INF }
+  val dp = IntArray(l + 1 + r) { INF }
   dp[pos(0)] = 0
 
-
   if (M > 0) {
-
     repeat(pi) { i ->
-      val x = psts[i]
+      val x = ps[i]
       for (k in pos(x)..r) {
         dp[k] = minOf(dp[k], dp[k - x] + 1)
       }
     }
 
     repeat(ni) { i ->
-      val x = negs[i]
+      val x = ns[i]
       for (k in r + x downTo m) {
         dp[k] = minOf(dp[k], dp[k - x] + 1)
       }
@@ -118,15 +118,15 @@ fun main() {
   } else {
 
     repeat(ni) { i ->
-      val x = negs[i]
+      val x = ns[i]
       for (k in pos(x) downTo l) {
         dp[k] = minOf(dp[k], dp[k - x] + 1)
       }
     }
 
     repeat(pi) { i ->
-      val x = psts[i]
-      for (k in l + pos(x)..m) {
+      val x = ps[i]
+      for (k in l + x..m) {
         dp[k] = minOf(dp[k], dp[k - x] + 1)
       }
     }
@@ -136,6 +136,13 @@ fun main() {
   O.flush()
 }
 
-////        println("[$x] dp[$k]= ${dp[k]}")
-//println(
-//"[${endOfNeg} ~ $endOfPst] -> [$l ~ $r]: maxNeg=${maxNeg}, maxPst=$maxPst, INF= $INF")
+/**
+[I]
+2 1
+3 -4
+[O]
+5
+ */
+
+//  println("[${eon} ~ $eop]($l ~ $r) MN=${mn}, MP=$mp, INF= $INF")
+//println("[$x] dp[${k + eon}]= ${dp[k]}")
