@@ -53,8 +53,6 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-const val MAX_N = 1_000
-const val MIN_N = -MAX_N
 fun main() {
 
   val N = i()
@@ -80,16 +78,20 @@ fun main() {
     }
   }
 
-  if (M == 0 || M < 0 && Mn >= 0 || M > 0 && Mp <= 0) {
+  if (M == 0) {
     w(0)
+    O.flush()
+    return
+  } else if (M < 0 && Mn >= 0 || M > 0 && Mp <= 0) {
+    w(-1)
     O.flush()
     return
   }
 
   val mp = maxOf(M, Mp)
   val mn = minOf(M, Mn)
-  val eop = mp + MAX_N
-  val eon = mn + MIN_N
+  val eop = mp + -mn * mp
+  val eon = mn + mn * mp
   val INF = 1 + maxOf(-eon, eop)
 
   fun pos(x: Int): Int = x - eon
@@ -142,6 +144,13 @@ fun main() {
 3 -4
 [O]
 5
+
+[I]
+2 1
+33 -34
+[O]
+65
+
  */
 
 //  println("[${eon} ~ $eop]($l ~ $r) MN=${mn}, MP=$mp, INF= $INF")
