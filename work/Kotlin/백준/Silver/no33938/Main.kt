@@ -56,7 +56,7 @@ fun w(
 fun main() {
 
   val N = i()
-  val M = i()
+  var M = i()
 
   val ps = IntArray(N)
   var pi = 0
@@ -90,51 +90,46 @@ fun main() {
 
   val mp = maxOf(M, Mp)
   val mn = minOf(M, Mn)
-  val eop = mp + -mn * mp
-  val eon = mn + mn * mp
-  val INF = 1 + maxOf(-eon, eop)
+  val mrgn = -mn * mp
+  val end = if (M > 0) mp + mrgn else -mn + mrgn
+  val INF = 1 + end
 
-  fun pos(x: Int): Int = x - eon
-  val m = pos(M)
-  val l = pos(eon)
-  val r = pos(eop)
-
-  val dp = IntArray(l + 1 + r) { INF }
-  dp[pos(0)] = 0
+  val dp = IntArray(1 + end) { INF }
+  dp[0] = 0
 
   if (M > 0) {
     repeat(pi) { i ->
       val x = ps[i]
-      for (k in pos(x)..r) {
+      for (k in x..end)
         dp[k] = minOf(dp[k], dp[k - x] + 1)
-      }
     }
 
     repeat(ni) { i ->
       val x = ns[i]
-      for (k in r + x downTo m) {
+      for (k in end + x downTo M)
         dp[k] = minOf(dp[k], dp[k - x] + 1)
-      }
     }
 
   } else {
 
+    M = -M
+
     repeat(ni) { i ->
-      val x = ns[i]
-      for (k in pos(x) downTo l) {
+      val x = -ns[i]
+      for (k in x..end)
         dp[k] = minOf(dp[k], dp[k - x] + 1)
-      }
     }
 
     repeat(pi) { i ->
-      val x = ps[i]
-      for (k in l + x..m) {
+      val x = -ps[i]
+      for (k in end + x downTo M) {
         dp[k] = minOf(dp[k], dp[k - x] + 1)
       }
     }
   }
 
-  w(if (dp[m] >= INF) -1 else dp[m])
+  w(if (dp[M] >= INF) -1 else dp[M])
+
   O.flush()
 }
 
