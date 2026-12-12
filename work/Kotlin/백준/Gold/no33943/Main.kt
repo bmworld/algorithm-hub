@@ -130,7 +130,7 @@ fun main() {
     }
   }
 
-  l@ for (cnt in 1..maxOf(mp, -mn, M))
+  l@ for (cnt in 1..mrgn)
     dfs(0, cnt, 0)
 
   w(ans)
