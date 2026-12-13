@@ -82,9 +82,15 @@ fun main() {
   val HH = i()
   val MM = i()
 
-  val LD = if (isLy(Y) && M > 2) 1.0 else 0.0
-  val now = ((daysOfMonth[M - 1] + D + LD) * 24 + HH) * 60 + MM
-  val total = (365 + LD) * 24 * 60
-
+  val now = ((daysOfMonth[M - 1] + D + if (isLy(Y) && M > 2) 1.0 else 0.0) * 24 + HH) * 60 + MM
+  val total = (365 + if (isLy(Y)) 1 else 0) * 24 * 60
   print(now / total * 100)
 }
+
+/**
+[I]
+February 29, 2000 00:00
+[O]
+16.120218579234972
+
+ */
