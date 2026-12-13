@@ -1,9 +1,12 @@
 package 백준.Gold.no33943
 
 import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
 
 const val IBS = 1 shl 14
+const val OBS = 1 shl 4
 val I = BufferedInputStream(System.`in`)
+val O = BufferedOutputStream(System.`out`, OBS)
 val IB = ByteArray(IBS)
 var Ii = 0
 var Il = 0
@@ -32,6 +35,24 @@ fun i(): Int {
   return s * v
 }
 
+const val WS = 10
+val WB = ByteArray(WS)
+fun w(
+  num: Int
+) {
+  var v = if (num >= 0) num
+  else {
+    O.write(45)
+    -num
+  }
+  var pos = WS - 1
+  do {
+    WB[pos--] = (v % 10 + 48).toByte()
+    v /= 10
+  } while (v > 0)
+  O.write(WB, ++pos, WS - pos)
+}
+
 const val MP = 1_000
 const val MN = -MP
 
@@ -43,8 +64,8 @@ fun main() {
   var M = i()
 
   fun cPos(x: Int): Int = x - MN
-  val ch = BooleanArray(-MN + MP + 1)
-  ch[cPos(0)] = true
+  val dubCh = BooleanArray(-MN + MP + 1)
+  dubCh[cPos(0)] = true
 
   val c = IntArray(N)
   var ci = 0
@@ -54,8 +75,8 @@ fun main() {
   repeat(N) {
     val x = i()
     val cp = cPos(x)
-    if (ch[cp]) return@repeat
-    ch[cp] = true
+    if (dubCh[cp]) return@repeat
+    dubCh[cp] = true
 
     c[ci++] = x
     if (x > maxC) maxC = x
@@ -63,43 +84,46 @@ fun main() {
   }
 
   if (M == 0) {
-    print(0)
+    w(0)
+    O.flush()
     return
   } else if (M < 0 && minC >= 0 || M > 0 && maxC <= 0) {
-    print(-1)
+    w(-1)
+    O.flush()
     return
   }
 
   val eop = maxOf(0, M) + maxC
   val eon = minOf(0, M) + minC
-  val half = maxOf(-eon, eop)
-  val all = 2 * half + 1
-  val cnter = IntArray(all) { Int.MAX_VALUE }
-  fun pos(x: Int): Int = x + half
+  val all = -eon + eop + 1
+  val ch = BooleanArray(all)
+  fun pos(x: Int): Int = x - eon
 
   val q = IntArray(all)
   var qh = 0
   var qt = 0
-  q[qt++] = 0.also { cnter[pos(it)] = 0 }
+  q[qt++] = 0.also { ch[pos(it)] = true }
 
+  var cnt = 0
   bfs@ while (qh < qt) {
+    cnt++
     repeat(qt - qh) {
       val m = q[qh++]
-      val cnt = cnter[pos(m)]
-      val accCnt = cnt + 1
       repeat(ci) coins@{ ci ->
         val nm = m + c[ci]
-        if (abs(nm) > half || accCnt >= cnter[pos(nm)]) return@coins
-        cnter[pos(nm)] = accCnt
+        if (nm > eop || nm < eon || ch[pos(nm)]) return@coins
+        ch[pos(nm)] = true
         if (nm == M) {
-          print(accCnt)
+          w(cnt)
+          O.flush()
           return
         } else q[qt++] = nm
       }
     }
   }
 
-  print(-1)
+  w(-1)
+  O.flush()
 }
 
 /**
