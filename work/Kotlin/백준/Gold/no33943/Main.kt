@@ -63,10 +63,6 @@ fun main() {
   val N = i()
   var M = i()
 
-  fun cPos(x: Int): Int = x - MN
-  val ch = BooleanArray(-MN + MP + 1)
-  ch[cPos(0)] = true
-
   val c = IntArray(N)
   var ci = 0
 
@@ -74,10 +70,7 @@ fun main() {
   var minC = 0
   repeat(N) {
     val x = i()
-    val cp = cPos(x)
-    if (ch[cp]) return@repeat
-    ch[cp] = true
-
+    if (x == 0) return@repeat
     c[ci++] = x
     if (x > maxC) maxC = x
     if (x < minC) minC = x
