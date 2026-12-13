@@ -55,6 +55,7 @@ fun w(
 
 const val MP = 1_000
 const val MN = -MP
+
 fun abs(x: Int): Int = if (x < 0) -x else x
 
 fun main() {
@@ -67,7 +68,7 @@ fun main() {
   ch[cPos(0)] = true
 
   val c = IntArray(N)
-  var coinCnt = 0
+  var ci = 0
 
   var maxC = 0
   var minC = 0
@@ -77,7 +78,7 @@ fun main() {
     if (ch[cp]) return@repeat
     ch[cp] = true
 
-    c[coinCnt++] = x
+    c[ci++] = x
     if (x > maxC) maxC = x
     if (x < minC) minC = x
   }
@@ -95,21 +96,21 @@ fun main() {
   val eop = maxOf(0, M) + maxC
   val eon = minOf(0, M) + minC
   val half = maxOf(-eon, eop)
-  val INF = 1 + half
   val all = 2 * half + 1
-  val cnter = IntArray(all) { INF }
+  val cnter = IntArray(all) { Int.MAX_VALUE }
   fun pos(x: Int): Int = x + half
 
   val q = IntArray(all)
   var qh = 0
   var qt = 0
-  q[qt++] = 0.also { cnter[pos(it)] = it }
+  q[qt++] = 0.also { cnter[pos(it)] = 0 }
 
   bfs@ while (qh < qt) {
     repeat(qt - qh) {
       val m = q[qh++]
-      val accCnt = cnter[pos(m)] + 1
-      repeat(coinCnt) coins@{ ci ->
+      val cnt = cnter[pos(m)]
+      val accCnt = cnt + 1
+      repeat(ci) coins@{ ci ->
         val nm = m + c[ci]
         if (abs(nm) > half || accCnt >= cnter[pos(nm)]) return@coins
         cnter[pos(nm)] = accCnt
@@ -125,3 +126,14 @@ fun main() {
   w(-1)
   O.flush()
 }
+
+/**
+[I]
+2 1
+999 -1000
+[O]
+1997
+ */
+
+//        println("--- q = [$qh .. ${qt - 1}]")
+//        println("[$m -> $nm] $accCnt vs ${if (abs(nm) <= half) cnter[pos(nm)] else -1} ")
