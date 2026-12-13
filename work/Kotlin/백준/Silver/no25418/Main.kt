@@ -56,34 +56,21 @@ fun w(
 fun main() {
 
   val A = i()
-  var K = i()
+  val K = i()
 
-  val ch = BooleanArray(K + 1)
-  val q = IntArray(K - A)
-  var qh = 0
-  var qt = 0
-
-  var cnt = 0
   var ans = 0
-  fun push(x: Int) {
-    if (x > K || ch[x]) return
-    if (x == K) {
+  fun dfs(x: Int, cnt: Int) {
+    if (ans != 0 || x < A) return
+    if (x == A) {
       ans = cnt
       return
     }
-    ch[x] = true
-    q[qt++] = x
+
+    if (x % 2 == 0) dfs(x / 2, cnt + 1)
+    dfs(x - 1, cnt + 1)
   }
 
-  push(A)
-  bfs@ while (ans == 0 && qh < qt) {
-    cnt++
-    repeat(qt - qh) {
-      val a = q[qh++]
-      push(a + 1)
-      push(a * 2)
-    }
-  }
+  dfs(K, 0)
 
   w(ans)
   O.flush()
