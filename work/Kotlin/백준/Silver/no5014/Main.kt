@@ -66,7 +66,7 @@ fun main() {
     w(0)
     O.flush()
     return
-  } else if (s < e && u <= d || s > e && u >= d) {
+  } else if (s < e && u == 0 || s > e && d == 0) {
     O.write(X)
     O.flush()
     return
