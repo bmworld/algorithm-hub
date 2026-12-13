@@ -72,10 +72,7 @@ fun main() {
   if (needGG(y1, m1, d1, y2, m2, d2)) O.write(GG)
   else {
     O.write(D_)
-    val e = ymdCnt(y2, m2, d2)
-    val s = ymdCnt(y1, m1, d1)
-    val lyDays = lyCnt(y1, m1, d1, y2, m2, d2)
-    w(e - s + lyDays)
+    w(ymdCnt(y2, m2, d2) - ymdCnt(y1, m1, d1))
   }
 
   O.flush()
@@ -84,18 +81,10 @@ fun main() {
 fun needGG(y1: Int, m1: Int, d1: Int, y2: Int, m2: Int, d2: Int) =
   y1 + 1000 < y2 || y1 + 1000 == y2 && (m1 < m2 || m1 == m2 && d1 <= d2)
 
-fun ymdCnt(y: Int, m: Int, d: Int): Int = y * 365 + mdCnt(m, d)
+/** y년까지 모든 윤년 수*/
+fun lyCntUntil(y: Int) = y / 4 - y / 100 + y / 400
 
-fun mdCnt(m: Int, d: Int): Int = mCnt[m - 1] + d
+fun isLy(y: Int) = y % 400 == 0 || y % 100 != 0 && y % 4 == 0
 
-/** 윤년 개수 계산*/
-fun lyCnt(y1: Int, m1: Int, d1: Int, y2: Int, m2: Int, d2: Int): Int {
-  fun lyCntUntil(y: Int) = y / 4 - y / 100 + y / 400
-
-  var cnt = lyCntUntil(y2 - 1) - lyCntUntil(y1 - 1)
-  if (isLyYear(y1) && m1 > 2) cnt--
-  if (isLyYear(y1) && m2 > 2) cnt++
-  return cnt
-}
-
-fun isLyYear(y: Int) = (y % 400 == 0 || y % 100 != 0 && y % 4 == 0)
+fun ymdCnt(y: Int, m: Int, d: Int): Int =
+  (y - 1) * 365 + lyCntUntil(y - 1) + mCnt[m - 1] + d + if (isLy(y) && m > 2) 1 else 0
