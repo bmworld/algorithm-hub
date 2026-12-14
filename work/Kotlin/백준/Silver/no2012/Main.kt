@@ -73,6 +73,7 @@ fun main() {
   var r = 1
   for (x in m..M) {
     var cnt = cnds[x]
+    if (cnt == 0) continue
     if (x > r) {
       val fCnt = minOf(x - r, cnt)
       if (fCnt > 0) {
