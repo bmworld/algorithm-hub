@@ -75,7 +75,7 @@ fun main() {
     val dub = dubs.pop()
     for (x in rank until N) {
       if (!ranked[x]) {
-        ans += abs(dub - rank)
+        ans += abs(dub - rank++)
         break
       }
       rank++
