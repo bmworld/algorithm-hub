@@ -35,10 +35,10 @@ fun i(): Int {
   return s * v
 }
 
-const val WS = 10
+const val WS = 19
 val WB = ByteArray(WS)
 fun w(
-  num: Int
+  num: Long
 ) {
   var v = if (num >= 0) num
   else {
@@ -55,40 +55,76 @@ fun w(
 
 fun abs(x: Int): Int = if (x < 0) -x else x
 
+const val MAX_RANK = 500_000
 fun main() {
   val N = i()
 
   val ranked = BooleanArray(N)
-  val dubs = IntArray(N)
-  var rmn = 0
+  val dubs = MinHeap(MAX_RANK)
   repeat(N) {
     val x = i() - 1
-    if (!ranked[x]) ranked[x] = true
+    if (x < N && !ranked[x]) ranked[x] = true
     else {
-      dubs[x]++
-      rmn++
+      dubs.push(x)
     }
   }
 
-  var ans = 0
-  var dubX = 0
-  l@ for (x in 0 until N) {
-    if (ranked[x]) continue
-    while (dubX < N) {
-      if (dubs[dubX] == 0) {
-        dubX++
-        continue
+  var ans = 0L
+  var rank = 0
+  while (dubs.isNotEmpty()) {
+    val dub = dubs.pop()
+    for (x in rank until N) {
+      if (!ranked[x]) {
+        ans += abs(dub - rank)
+        break
       }
-
-      dubs[dubX]--
-      ranked[dubX] = true
-      ans += abs(x - dubX)
-
-      if (--rmn == 0) break@l
-      else continue@l
+      rank++
     }
   }
 
   w(ans)
   O.flush()
+}
+
+class MinHeap(size: Int) {
+
+  val heap = IntArray(size + 1)
+  val root = 1
+  var len = 0
+
+  fun isNotEmpty() = len > 0
+
+  fun push(v: Int) {
+    var ci = ++len
+    heap[len] = v
+    while (ci > root) {
+      val pi = ci shr 1
+      val p = heap[pi]
+      val c = heap[ci]
+      if (p > c) {
+        heap[pi] = c
+        heap[ci] = p
+        ci = pi
+      } else break
+    }
+  }
+
+  fun pop(): Int {
+    if (len == 0) return 0
+    val v = heap[root]
+    val x = heap[len--]
+
+    var pi = root
+    var ci = root shl 1
+    while (ci <= len) {
+      val ri = ci + 1
+      if (ri <= len && heap[ri] < heap[ci]) ci++
+      if (heap[ci] >= x) break
+      heap[pi] = heap[ci]
+      pi = ci
+      ci = pi shl 1
+    }
+    heap[pi] = x
+    return v
+  }
 }
