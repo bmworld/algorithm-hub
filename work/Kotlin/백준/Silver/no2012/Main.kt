@@ -53,13 +53,15 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-fun abs(x: Int): Int = if (x < 0) -x else x
+fun abs(x: Long): Long = if (x < 0) -x else x
 
+const val MAX = 500_000
+const val MIN = 1
 fun main() {
   val N = i()
-  val cnds = IntArray(N + 1)
-  var m = 500_000
-  var M = 1
+  val cnds = IntArray(MAX + 1)
+  var m = MAX
+  var M = MIN
   repeat(N) {
     val x = i()
     cnds[x]++
@@ -67,13 +69,29 @@ fun main() {
     if (x > M) M = x
   }
   var ans = 0L
-  var r = 1
+  var r = 1L
   for (x in m..M) {
     val cnt = cnds[x]
-    ans += abs(r * cnt + (cnt - 1) * cnt / 2 - x * cnt)
+    val added = (cnt - 1) * cnt / 2
+    ans += cnt * abs(r - x) + if (x <= r) added else -added
     r += cnt
   }
 
   w(ans)
   O.flush()
 }
+
+/**
+[I]
+6
+5 5 10 10 10 10
+[O]
+29
+
+[I]
+6
+1 1 1 2 2 2
+[O]
+12 = 1 2 + 2 3 4
+
+ */
