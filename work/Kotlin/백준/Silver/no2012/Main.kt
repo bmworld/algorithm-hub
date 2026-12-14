@@ -3,8 +3,8 @@ package 백준.Silver.no2012
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 20
-const val OBS = 1 shl 4
+const val IBS = 1 shl 15
+const val OBS = 1 shl 5
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
@@ -73,13 +73,9 @@ fun main() {
   var rank = 0
   while (dubs.isNotEmpty()) {
     val dub = dubs.pop()
-    for (x in rank until N) {
-      if (!ranked[x]) {
-        ans += abs(dub - rank++)
-        break
-      }
-      rank++
+    while (ranked[rank++]) {
     }
+    ans += abs(dub - (rank - 1))
   }
 
   w(ans)
