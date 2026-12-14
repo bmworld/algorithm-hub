@@ -53,13 +53,13 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-fun abs(x: Long): Long = if (x < 0) -x else x
-
 const val MAX = 500_000
 const val MIN = 1
 fun main() {
   val N = i()
   val cnds = IntArray(MAX + 1)
+  fun unfold(x: Int): Long = x.toLong() * (x + 1) / 2
+
   var m = MAX
   var M = MIN
   repeat(N) {
@@ -68,13 +68,30 @@ fun main() {
     if (x < m) m = x
     if (x > M) M = x
   }
+
   var ans = 0L
-  var r = 1L
+  var r = 1
   for (x in m..M) {
-    val cnt = cnds[x]
-    val added = (cnt - 1) * cnt / 2
-    ans += cnt * abs(r - x) + if (x <= r) added else -added
-    r += cnt
+    var cnt = cnds[x]
+    if (x > r) {
+      val fCnt = minOf(x - r, cnt)
+      if (fCnt > 0) {
+        val head = x - fCnt
+        ans += fCnt.toLong() * (head - r) + unfold(fCnt)
+        cnt -= fCnt
+        r += fCnt
+      }
+    }
+
+    if (x == r) {
+      cnt--
+      r++
+    }
+
+    if (x < r) {
+      ans += cnt.toLong() * (r - x) + unfold(cnt - 1)
+      r += cnt
+    }
   }
 
   w(ans)
@@ -92,6 +109,6 @@ fun main() {
 6
 1 1 1 2 2 2
 [O]
-12 = 1 2 + 2 3 4
+12
 
  */
