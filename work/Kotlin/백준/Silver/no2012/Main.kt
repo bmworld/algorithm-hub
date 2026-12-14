@@ -3,7 +3,7 @@ package 백준.Silver.no2012
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 15
+const val IBS = 1 shl 20
 const val OBS = 1 shl 5
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -57,25 +57,21 @@ fun abs(x: Int): Int = if (x < 0) -x else x
 
 fun main() {
   val N = i()
-
-  val ranked = BooleanArray(N)
-  val dubs = IntArray(N + 1)
-  var di = 0
+  val cnds = IntArray(N + 1)
+  var m = 500_000
+  var M = 1
   repeat(N) {
-    val x = i() - 1
-    if (x < N && !ranked[x]) ranked[x] = true
-    else {
-      dubs[di++] = x
-    }
+    val x = i()
+    cnds[x]++
+    if (x < m) m = x
+    if (x > M) M = x
   }
-
   var ans = 0L
-  var rank = 0
-  while (di > 0) {
-    val dub = dubs[--di]
-    while (ranked[rank++]) {
-    }
-    ans += abs(dub - (rank - 1))
+  var r = 1
+  for (x in m..M) {
+    val cnt = cnds[x]
+    ans += abs(r * cnt + (cnt - 1) * cnt / 2 - x * cnt)
+    r += cnt
   }
 
   w(ans)
