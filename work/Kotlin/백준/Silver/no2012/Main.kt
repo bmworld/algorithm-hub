@@ -63,34 +63,18 @@ fun main() {
   }
 
   var ans = 0L
-  var s = 1
-  repeat(M - m + 1) {
-    val x = m + it
-    var cnt = cnds[x]
-    if (cnt == 0) return@repeat
-
-    val e = s + cnt - 1
-
-    val de = e - x
-    val ds = s - x
-    var far = maxOf(abs(de), abs(ds))
-    var cls = minOf(abs(de), abs(ds))
-
-    ans += if (de.toLong() * ds < 0) uf(far) + uf(cls) else uf(far) - uf(cls - 1)
-
-    s = e + 1
+  var bal = 0L
+  repeat(maxOf(N, M)) {
+    val x = 1 + it
+    bal += cnds[x] - if (x <= N) 1 else 0
+    ans += abs(bal)
   }
 
   w(ans)
   O.flush()
 }
 
-private fun uf(x: Int): Long = when {
-  x <= 0 -> 0
-  else -> x.toLong() * (x + 1) / 2
-}
-
-private fun abs(x: Int): Int = if (x < 0) -x else x
+private fun abs(x: Long): Long = if (x < 0) -x else x
 
 /**
 [I]
@@ -112,5 +96,4 @@ private fun abs(x: Int): Int = if (x < 0) -x else x
 2
 [O]
 2
-
  */
