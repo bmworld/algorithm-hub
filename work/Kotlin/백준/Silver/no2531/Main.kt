@@ -47,7 +47,6 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-const val EMPTY = 0
 fun main() {
   val N = i()
   val D = i()
@@ -64,15 +63,16 @@ fun main() {
 
   fun IntArray.add(i: Int) {
     this[i]++.also { cnt ->
-      if (cnt == EMPTY) (++uniq).also { comp -> if (comp > ans) ans = comp }
+      if (cnt == 0) (++uniq).also { comp -> if (comp > ans) ans = comp }
     }
   }
 
   fun IntArray.subt(i: Int) {
-    (--this[i]).also { cnt -> if (cnt == EMPTY) --uniq }
+    (--this[i]).also { cnt -> if (cnt == 0) --uniq }
   }
 
-  while (r < N) {
+
+  while (l < N) {
     val k = r - l + 1
     when {
       k == K -> {
@@ -83,10 +83,11 @@ fun main() {
 
         // 순서: - -> +
         cntr.subt(belt[l++])
-        if (++r < N) cntr.add(belt[r])
-
+        cntr.add(belt[if (++r < N) r else r % N])
       }
-      k < K -> if (++r < N) cntr.add(belt[r])
+
+      k < K -> cntr.add(belt[if (++r < N) r else r % N])
+
       else -> cntr.subt(belt[l++])
     }
   }
@@ -119,5 +120,3 @@ fun main() {
 [O]
 5
  */
-
-//    println("[$l~$r] uniq = $uniq, ans = $ans")
