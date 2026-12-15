@@ -81,8 +81,9 @@ fun main() {
           cntr.add(C)
         }
 
-        if (++r < N) cntr.add(belt[r])
+        // 순서: - -> +
         cntr.subt(belt[l++])
+        if (++r < N) cntr.add(belt[r])
 
       }
       k < K -> if (++r < N) cntr.add(belt[r])
@@ -93,3 +94,30 @@ fun main() {
   w(ans)
   O.flush()
 }
+
+/**
+[I]
+5 14 2 3
+6
+13
+6
+1
+7
+
+[O]
+3
+
+[I]
+6 6 5 6
+5
+6
+1
+4
+1
+2
+
+[O]
+5
+ */
+
+//    println("[$l~$r] uniq = $uniq, ans = $ans")
