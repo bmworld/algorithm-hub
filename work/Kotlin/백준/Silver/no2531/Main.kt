@@ -3,7 +3,7 @@ package 백준.Silver.no2531
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 17
+const val IBS = 1 shl 19
 const val OBS = 1 shl 4
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -59,7 +59,6 @@ fun main() {
   var l = 0
   var r = -1
   var uniq = 0
-  var usedCpn = false
 
   fun IntArray.add(i: Int) {
     this[i]++.also { cnt ->
@@ -71,25 +70,11 @@ fun main() {
     (--this[i]).also { cnt -> if (cnt == 0) --uniq }
   }
 
-
-  while (l < N) {
-    val k = r - l + 1
-    when {
-      k == K -> {
-        if (!usedCpn) {
-          usedCpn = true
-          cntr.add(C)
-        }
-
-        // 순서: - -> +
-        cntr.subt(belt[l++])
-        cntr.add(belt[if (++r < N) r else r % N])
-      }
-
-      k < K -> cntr.add(belt[if (++r < N) r else r % N])
-
-      else -> cntr.subt(belt[l++])
-    }
+  cntr.add(C)
+  repeat(K) { cntr.add(belt[++r]) }
+  repeat(N - 1) {
+    cntr.subt(belt[l++])
+    cntr.add(belt[if (++r < N) r else r - N])
   }
 
   w(ans)
