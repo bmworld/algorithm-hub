@@ -29,18 +29,10 @@ fun i(): Int {
   return x
 }
 
-fun s(buf: ByteArray): Int {
-  var b: Byte
-  var len = 0
-  while (r().also { b = it } >= A) buf[len++] = b
-  return len
-}
-
-
-const val WS = 10
+const val WS = 20
 val WB = ByteArray(WS)
 fun w(
-  num: Int
+  num: Long
 ) {
   var v = if (num >= 0) num
   else {
@@ -55,70 +47,70 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-const val A: Byte = 65
-const val C: Byte = 67
-const val G: Byte = 71
-const val T: Byte = 84
-const val MAX_LEN = 1_000_000
-const val EXHAUSTED = 0
-const val USABLE = 1
+const val A: Byte = 0
+const val C: Byte = 1
+const val G: Byte = 2
+const val T: Byte = 3
+const val af = 1 shl A.toInt()
+const val cf = 1 shl C.toInt()
+const val gf = 1 shl G.toInt()
+const val tf = 1 shl T.toInt()
 
-val af = 1 shl 0
-val cf = 1 shl 1
-val gf = 1 shl 2
-val tf = 1 shl 3
+const val dnaSz = 4
+const val EXHAUSTED = 0
+const val EMPTY = -1
+const val MAX_LEN = 1_000_000
+
 fun main() {
   val N = i()
   val P = i()
+  val baseTracer = IntArray(dnaSz * N) { EMPTY }
+  val dna = parseDNA(N, baseTracer)
+  var a = i()
+  var c = i()
+  var g = i()
+  var t = i()
 
-  val str = ByteArray(MAX_LEN)
-  s(str)
-
-  val a = i()
-  val c = i()
-  val g = i()
-  val t = i()
-
-  val F = buildUsableFlag(a, c, g, t)
+  val F = buildFlagByBases(a, c, g, t)
+  val CAP = F
   val ch = IntArray(P) { F }
-  val cnter = IntArray(4)
-  cnter[toDNAIdx(A)] = a
-  cnter[toDNAIdx(C)] = c
-  cnter[toDNAIdx(G)] = g
-  cnter[toDNAIdx(T)] = t
 
-  var ans = 0
-  fun dfs(dep: Int, stt: Int) {
-    if (dep == P) {
-      ans++
-      return
-    }
+  var ans = 0L
+  var l = 0
+  var r = l
 
-    for (i in stt until N) {
-      val f = toFlag(str[i])
-      val di = toDNAIdx(str[i])
-      val cur = ch[dep]
-      if (cur and f == EXHAUSTED || cnter[di] == 0) continue
+  while (true) {
 
-      val nxt = cur xor f
-      ch[dep] = nxt
-      cnter[di]--
-      dfs(dep + 1, i + 1)
-      cnter[di]++
-
-      if (nxt == EXHAUSTED) break
-    }
-
-    ch[dep] = F
+    l++
+    if (ch[0] == 0) break
+    break
   }
-
-  dfs(0, 0)
 
   w(ans)
   O.flush()
 }
 
-private fun buildUsableFlag(a: Int, c: Int, g: Int, t: Int): Int {
+fun parseDNA(N: Int, baseTracer: IntArray): ByteArray {
+  val dna = ByteArray(N)
+  var b: Byte
+  var i = 0
+  while (r().also { b = it } >= 65) {
+    dna[i] = toBase(b).also { b1 ->
+      if (i > 0) {
+        repeat(dnaSz) { b2 -> baseTracer[basePos(b2, i, N)] = baseTracer[basePos(b2, i - 1, N)] }
+      }
+
+      baseTracer[basePos(b1, i, N)] = i
+    }
+    i++
+  }
+  return dna
+}
+
+fun basePos(base: Int, i: Int, CAP: Int): Int = base * CAP + i
+fun basePos(base: Byte, i: Int, CAP: Int): Int = base * CAP + i
+
+private fun buildFlagByBases(a: Int, c: Int, g: Int, t: Int): Int {
   var f = EXHAUSTED
   if (a > 0) f = f or af
   if (c > 0) f = f or cf
@@ -127,7 +119,15 @@ private fun buildUsableFlag(a: Int, c: Int, g: Int, t: Int): Int {
   return f
 }
 
-private fun toFlag(c: Byte): Int = when (c) {
+private fun toBase(char: Byte): Byte = when (char.toInt()) {
+  65 -> A
+  67 -> C
+  71 -> G
+  84 -> T
+  else -> throw Exception()
+}
+
+private fun toFlag(base: Byte): Int = when (base) {
   A -> af
   C -> cf
   G -> gf
@@ -135,10 +135,9 @@ private fun toFlag(c: Byte): Int = when (c) {
   else -> throw Exception()
 }
 
-private fun toDNAIdx(b: Byte): Int = when (b) {
-  A -> 0
-  C -> 1
-  G -> 2
-  T -> 3
-  else -> throw Exception()
-}
+//repeat(dnaSz) { b ->
+//  repeat(N) { i ->
+//    println("[$b][$i] ${baseLoc[basePos(b, i,N)]}")
+//  }
+//  println()
+//}
