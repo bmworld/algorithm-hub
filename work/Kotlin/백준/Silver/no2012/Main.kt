@@ -24,26 +24,20 @@ fun r(): Byte {
 val NUM = 48..57
 fun i(): Int {
   var b: Byte
-  var v = 0
-  var s = 1
-  while (r().also { b = it } in NUM || b == 45.toByte()) {
-    when (b) {
-      in NUM -> v = v * 10 + b - 48
-      else -> s = -1
-    }
-  }
-  return s * v
+  var x = 0
+  while (r().also { b = it } in NUM) x = x * 10 + b - 48
+  return x
 }
 
 const val WS = 19
 val WB = ByteArray(WS)
 fun w(
-  num: Long
+  x: Long
 ) {
-  var v = if (num >= 0) num
+  var v = if (x >= 0) x
   else {
     O.write(45)
-    -num
+    -x
   }
   var pos = WS - 1
   do {
@@ -58,7 +52,6 @@ const val MIN = 1
 fun main() {
   val N = i()
   val cnds = IntArray(MAX + 1)
-  fun unfold(x: Int): Long = x.toLong() * (x + 1) / 2
 
   var m = MAX
   var M = MIN
@@ -70,34 +63,34 @@ fun main() {
   }
 
   var ans = 0L
-  var r = 1
-  for (x in m..M) {
+  var s = 1
+  repeat(M - m + 1) {
+    val x = m + it
     var cnt = cnds[x]
-    if (cnt == 0) continue
-    if (x > r) {
-      val fCnt = minOf(x - r, cnt)
-      if (fCnt > 0) {
-        val head = x - fCnt
-        ans += fCnt.toLong() * (head - r) + unfold(fCnt)
-        cnt -= fCnt
-        r += fCnt
-      }
-    }
+    if (cnt == 0) return@repeat
 
-    if (x == r) {
-      cnt--
-      r++
-    }
+    val e = s + cnt - 1
 
-    if (x < r) {
-      ans += cnt.toLong() * (r - x) + unfold(cnt - 1)
-      r += cnt
-    }
+    val de = e - x
+    val ds = s - x
+    var far = maxOf(abs(de), abs(ds))
+    var cls = minOf(abs(de), abs(ds))
+
+    ans += if (de.toLong() * ds < 0) uf(far) + uf(cls) else uf(far) - uf(cls - 1)
+
+    s = e + 1
   }
 
   w(ans)
   O.flush()
 }
+
+private fun uf(x: Int): Long = when {
+  x <= 0 -> 0
+  else -> x.toLong() * (x + 1) / 2
+}
+
+private fun abs(x: Int): Int = if (x < 0) -x else x
 
 /**
 [I]
@@ -111,5 +104,13 @@ fun main() {
 1 1 1 2 2 2
 [O]
 12
+
+[I]
+3
+2
+2
+2
+[O]
+2
 
  */
