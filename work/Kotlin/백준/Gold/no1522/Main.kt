@@ -18,39 +18,37 @@ fun r(): Byte {
   return IB[Ii++]
 }
 
-private const val a: Byte = 97
 private const val NL = 10
+private const val a: Byte = 97
 
 fun main() {
 
   val isA = BooleanArray(1_000)
   var b: Byte
-  var bCnt = 0
-  var aCnt = 0
+
+  var ac = 0
+  var bc = 0
   var len = 0
-  while (r().also { b = it } > NL) isA[len++] = (b == a).also { if (it) aCnt++ else bCnt++ }
+  while (r().also { b = it } > NL) isA[len++] = (b == a).also { if (it) ac++ else bc++ }
+
+  fun needSwap(i: Int): Boolean =
+    if (ac <= bc) !isA[i] else isA[i]
 
   var ans = Int.MAX_VALUE
-  if (aCnt <= bCnt) {
-    repeat(len) { l ->
-      var cnt = 0
-      for (r in l until l + aCnt) {
-        if (!isA[if (r < len) r else r - len])
-          if (++cnt >= ans) return@repeat
-      }
+  val smllr = minOf(ac, bc)
 
-      ans = cnt
-    }
-  } else {
-    repeat(len) { l ->
-      var cnt = 0
-      for (r in l until l + bCnt) {
-        if (isA[if (r < len) r else r - len])
-          if (++cnt >= ans) return@repeat
-      }
+  var cnt = 0
+  repeat(smllr) { l -> if (needSwap(l)) cnt++ }
+  if (cnt < ans) ans = cnt
 
-      ans = cnt
-    }
+  repeat(len - 1) {
+    val l = it + 1
+    var r = l + smllr - 1
+    if (r >= len) r -= len
+
+    if (needSwap(l - 1)) cnt--
+    if (needSwap(r)) cnt++
+    if (cnt < ans) ans = cnt
   }
 
   print(ans)
