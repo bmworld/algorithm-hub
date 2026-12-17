@@ -28,23 +28,24 @@ const val MAX_LEN = 50
 fun main() {
   var b: Byte
   val str = ByteArray(MAX_LEN)
-  var e = 0
-  while (r().also { b = it } >= a) str[e++] = b
+  var len = 0
+  while (r().also { b = it } >= a) str[len++] = b
+  val end = len - 1
 
-  var l = 0
-  repeat(PARTS) { i ->
-    var best = l
-    for (comp in l + 1 until e - PARTS + i)
-      if (comp(str, l, best, comp)) best = comp
+  var s = 0
+  val cntOfRetrievingBest = PARTS - 1
+  repeat(cntOfRetrievingBest) { i ->
+    var best = s
+    for (comp in s + 1 until len - cntOfRetrievingBest + i)
+      if (comp(str, s, best, comp)) best = comp
 
-    val len = best - l + 1
-    val r = l + (len - 1)
-    repeat(len / 2) { j -> swap(str, l + j, r - j) }
-    
-    l = best + 1
+    repeat((best - s + 1) / 2) { j -> swap(str, s + j, best - j) }
+    s = best + 1
   }
 
-  O.write(str, 0, e)
+  repeat((end - s + 1) / 2) { j -> swap(str, s + j, end - j) }
+
+  O.write(str, 0, len)
   O.flush()
 }
 
@@ -65,10 +66,9 @@ fun comp(str: ByteArray, s: Int, a: Int, b: Int): Boolean {
   return false
 }
 
-//      println("[$s~ ${e - (PARTS - 1) + i}] best = $best")
-//     println("[$s][$best] $l = ${toChar(str[l])}, $r = ${toChar(str[r])}")
-//      println("[1] str[$l] = ${str[l]}, str[$r] = ${str[r]}")
 /**
 [I] zaazza
-[O] azaazz
+[O] aazzaz (=aaz/z/az)
+[I] abcd
+[O] abdc (=a/b/dc)
  */
