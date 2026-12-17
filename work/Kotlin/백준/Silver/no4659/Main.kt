@@ -62,30 +62,33 @@ fun main() {
   var j = 0
 
   while (true) {
-    var vowel = false
-    var triple = false
-    var double = false
+    var hasV = false
+    var isT = false
+    var isD = false
+    var vCnt = 0
+    var cCnt = 0
     while (r().also { b = it } >= a) {
       str[j++] = b
 
-      if (!vowel && (isVowel(b))) vowel = true
+      val isV = isVowel(b)
+      if (!hasV && isV) hasV = true
 
-      if (!double && j >= 2) {
+      if (!isD && j >= 2) {
         val s1 = str[j - 1]
         val s2 = str[j - 2]
         if (s1 == s2) when (s1) {
           e, o -> if (j >= 3 && (str[j - 3] == e || str[j - 3] == o)) true
-          else -> double = true
+          else -> isD = true
         }
       }
 
-      if (!triple && j >= 3) {
-        val s1 = str[j - 1]
-        val s2 = str[j - 2]
-        val s3 = str[j - 3]
-        when {
-          isVowel(s1) -> if (isVowel(s2) && isVowel(s3)) triple = true
-          else -> if (!isVowel(s2) && !isVowel(s3)) triple = true
+      if (!isT) {
+        if (isV) {
+          if (++vCnt >= 3) isT = true
+          cCnt = 0
+        } else {
+          if (++cCnt >= 3) isT = true
+          vCnt = 0
         }
       }
     }
@@ -93,9 +96,9 @@ fun main() {
     if (j == 3 && str[0] == e && str[1] == n && str[2] == d) break
 
     O.write(THIS)
-    O.write(str.copyOf(j))
+    O.write(str, 0, j)
     O.write(IS)
-    if (!vowel || triple || double) O.write(NOT)
+    if (!hasV || isT || isD) O.write(NOT)
     O.write(ACCEPTABLE)
 
     j = 0
