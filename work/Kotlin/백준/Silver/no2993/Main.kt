@@ -31,19 +31,17 @@ fun main() {
   var e = 0
   while (r().also { b = it } >= a) str[e++] = b
 
-  var s = 0
+  var l = 0
   repeat(PARTS) { i ->
-    var best = s
-    for (comp in s + 1 until e - (PARTS - 1) + i)
-      if (comp(str, s, best, comp)) best = comp
+    var best = l
+    for (comp in l + 1 until e - PARTS + i)
+      if (comp(str, l, best, comp)) best = comp
 
-    val len = best - s + 1
-    repeat(len / 2) { j ->
-      val l = s + j
-      var r = s + (len - 1) - j
-      swap(str, l, r)
-    }
-    s = best + 1
+    val len = best - l + 1
+    val r = l + (len - 1)
+    repeat(len / 2) { j -> swap(str, l + j, r - j) }
+    
+    l = best + 1
   }
 
   O.write(str, 0, e)
@@ -66,3 +64,11 @@ fun comp(str: ByteArray, s: Int, a: Int, b: Int): Boolean {
   }
   return false
 }
+
+//      println("[$s~ ${e - (PARTS - 1) + i}] best = $best")
+//     println("[$s][$best] $l = ${toChar(str[l])}, $r = ${toChar(str[r])}")
+//      println("[1] str[$l] = ${str[l]}, str[$r] = ${str[r]}")
+/**
+[I] zaazza
+[O] azaazz
+ */
