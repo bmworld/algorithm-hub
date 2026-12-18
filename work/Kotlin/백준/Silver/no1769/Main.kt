@@ -42,35 +42,26 @@ fun w(
 
 const val ZERO: Byte = 48
 fun main() {
-  val cntr = IntArray(10)
   var b: Byte
-  while (r().also { b = it } >= ZERO) cntr[b - ZERO]++
+  var sum = 0
+  var len = 0
+  while (r().also { b = it } >= ZERO) {
+    sum += b - ZERO
+    len++
+  }
 
-  var rmn = Int.MAX_VALUE
-  var processed = 0
-
-  while (rmn >= 10) {
-    var sum = 0
-    var digitCnt = cntr[0]
-
-    repeat(9) {
-      val n = 1 + it
-      val c = cntr[n]
-      sum += n * c
-      digitCnt += c
-      cntr[n] = 0
-    }
-
-    rmn = sum
+  var processed = if (len <= 1) 0 else 1
+  while (sum >= 10) {
+    var nxt = 0
     while (sum > 0) {
-      cntr[sum % 10]++
+      nxt += sum % 10
       sum /= 10
     }
-
-    if (digitCnt > 1) processed++
+    sum = nxt
+    processed++
   }
 
   w(processed)
-  O.write((if (rmn % 3 == 0) "YES" else "NO").toByteArray())
+  O.write((if (sum % 3 == 0) "YES" else "NO").toByteArray())
   O.flush()
 }
