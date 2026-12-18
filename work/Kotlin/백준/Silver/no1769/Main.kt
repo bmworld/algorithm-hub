@@ -49,7 +49,7 @@ fun main() {
   var rmn = Int.MAX_VALUE
   var processed = 0
 
-  while (rmn >= 10) {
+  while (true) {
     var sum = 0
     repeat(9) {
       val n = 1 + it
@@ -62,7 +62,9 @@ fun main() {
       c[sum % 10]++
       sum /= 10
     }
-    processed++
+    
+    if (rmn < 10) break
+    else processed++
   }
 
   w(processed)
