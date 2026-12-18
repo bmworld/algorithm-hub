@@ -37,7 +37,6 @@ fun s(): String {
   return r
 }
 
-const val SEP = 1_000
 const val ASZ = 26
 fun main() {
   val S = s()
@@ -52,35 +51,26 @@ fun main() {
     A[getIdx(s[0])].add(s)
   }
 
-  val dist = IntArray(EOS) { EOS + 1 }
-  val q = IntArray(EOS * N)
+  val ch = BooleanArray(EOS)
+  val q = IntArray(EOS)
   var qh = 0
   var qt = 0
 
-  var cnt = 0
   q[qt++] = 0
-
   bfs@ while (qh < qt) {
-    cnt++
+    var i = q[qh++]
+    a@ for (a in A[getIdx(S[i])]) {
+      val eoa = a.length
+      val ni = i + eoa
+      if (ni > EOS || ch[ni - 1]) continue@a
+      for (j in 0 until eoa)
+        if (a[j] != S[i + j]) continue@a
+      ch[ni - 1] = true
 
-    repeat(qt - qh) {
-      var i = q[qh++]
-      a@ for (a in A[getIdx(S[i])]) {
-        val eoa = a.length
-        val ni = i + eoa
-        if (ni > EOS) continue@a
-
-        for (j in 1 until eoa)
-          if (a[j] != S[i + j]) continue@a
-
-        if (cnt >= dist[ni - 1]) continue@a
-        dist[ni - 1] = cnt
-
-        if (ni == EOS) {
-          print(1)
-          return
-        } else q[qt++] = ni
-      }
+      if (ni == EOS) {
+        print(1)
+        return
+      } else q[qt++] = ni
     }
   }
 
@@ -105,5 +95,3 @@ fz
 [O]
 0
  */
-
-//println("[$qh ~ $qt] i=$i (${toChar(S[i].code)}, $cnt) -> $ni [$s]")
