@@ -3,7 +3,7 @@ package 백준.Gold.no1509
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 12
+const val IBS = 1 shl 10
 const val OBS = 1 shl 4
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -71,38 +71,16 @@ fun main() {
 fun findPal(str: ByteArray, s: Int, e: Int, fr: Int, to: Int, dp: IntArray) {
   var l = s
   var r = e
-  while (true) if (l < fr || r > to || !isPal(str, l, r)) break
-  else {
-    dp[r] = minOf(dp[r], dp[l - 1] + 1)
-    l--
-    r++
-  }
-}
-
-fun isPal(str: ByteArray, l: Int, r: Int): Boolean {
-  repeat((r - l + 1) / 2) {
-    if (str[l + it] != str[r - it]) return false
-  }
-  return true
+  while (l >= fr && r <= to)
+    if (str[l] != str[r]) break
+    else {
+      dp[r] = minOf(dp[r], dp[l - 1] + 1)
+      l--
+      r++
+    }
 }
 
 /**
-
-[IN]
-AAAACAACCB
-[OUT]
-4
-
-[IN]
-EECED
-[OUT]
-3
-
-[IN]
-BBBCCCCBBACC
-[OUT]
-4
-
 [IN]
 EBEECDCADBEEEAECD
 [OUT]
@@ -112,8 +90,4 @@ EBEECDCADBEEEAECD
 CBCAACCACC
 [O]
 3
-
  */
-
-////      println("[$m][${toChar(str[m])}] [CASE 1] [$l1,$r1] vs prv=${dp[l1 - 1]}, cur= ${dp[r1]}")
-//  for (i in 0 until N) println("dp[$i] = ${dp[i]}")
