@@ -21,11 +21,12 @@ fun r(): Byte {
   return IB[Ii++]
 }
 
-fun s(buf: ByteArray): Int {
+fun s(buf: ByteArray, offset: Int): Int {
   var b: Byte
-  var len = 0
-  while (r().also { b = it } >= A) buf[len++] = b
-  return len
+  var i = offset
+  val A: Byte = 65
+  while (r().also { b = it } >= A) buf[i++] = b
+  return i
 }
 
 
@@ -47,148 +48,72 @@ fun w(
   O.write(WB, ++pos, WS - pos)
 }
 
-const val A: Byte = 65
-const val SEP = 10_000
-const val MAX_LEN = 2_500
+const val MAX_SZ = 2_500
 fun main() {
-  val str = ByteArray(MAX_LEN)
-  val N = s(str)
+  val str = ByteArray(1 + MAX_SZ)
+  val fr = 1
+  val N = s(str, fr)
+  val to = N - 1
 
-  fun cPos(len: Int, l: Int): Int = len * N + l
-  fun hPos(len: Int, l: Int): Int = len * SEP + l
+  val dp = IntArray(N) { it }
+  dp[0] = 0
 
-  val h = MaxHeap(N * N)
-  val posCh = BooleanArray((N + 1) * N)
-  repeat(N) { posCh[cPos(1, it)] = true }
-
-  var maxLen = 0
-  fun findPal(s: Int, e: Int) {
-    if (maxLen == N) return
-    var l = s
-    var r = e
-
-    while (l >= 0 && r < N) {
-      if (str[l] != str[r]) break
-      l--
-      r++
-    }
-
-    val len = --r - ++l + 1
-    val cp = cPos(len, l)
-    if (len > 1 && !posCh[len * N + l]) {
-      posCh[cp] = true
-      h.push(hPos(len, l))
-      maxLen = maxOf(maxLen, len)
-    }
+  for (m in 1 until to) {
+    dp[m] = minOf(dp[m], dp[m - 1] + 1)
+    findPal(str, m - 1, m + 1, fr, to, dp)
+    findPal(str, m, m + 1, fr, to, dp)
   }
 
-  val m = N / 2
-  if (N % 2 == 1) {
-    findPal(m - 1, m + 1)
-    repeat(m) {
-      val rm = m + (1 + it)
-      val rl = rm - 1
-      findPal(rl, rm + 1)
-      findPal(rl, rm)
-
-      val lm = m - (1 + it)
-      val lr = lm + 1
-      findPal(lm - 1, lr)
-      findPal(lm, lr)
-    }
-  } else {
-    repeat(m) {
-      val rm = m + it
-      val rl = rm - 1
-      findPal(rl, rm + 1)
-      findPal(rl, rm)
-
-      val lm = m - (it + 1)
-      val lr = lm + 1
-      findPal(lm - 1, lr)
-      findPal(lm, lr)
-    }
-  }
-
-  if (maxLen == N) {
-    w(1)
-    O.flush()
-    return
-  }
-
-  var rmn = N
-  var group = N
-  val used = BooleanArray(N)
-  l@ while (h.isNotEmpty() && rmn > 0) {
-    val pop = h.pop()
-    val len = pop / SEP
-    val l = pop % SEP
-    val r = l + len - 1
-
-    for (p in l..r)
-      if (used[p]) continue@l
-      else {
-        used[p] = true
-        rmn--
-      }
-    group -= len - 1
-  }
-
-  w(group)
+  w(minOf(dp[to], dp[to - 1] + 1))
   O.flush()
 }
 
-
-class MaxHeap(size: Int) {
-
-  val heap = IntArray(size + 1)
-  val root = 1
-  var len = 0
-
-  fun isNotEmpty() = len > 0
-
-  fun push(v: Int) {
-    var ci = ++len
-    heap[len] = v
-    while (ci > root) {
-      val pi = ci shr 1
-      val p = heap[pi]
-      val c = heap[ci]
-      if (p < c) {
-        heap[pi] = c
-        heap[ci] = p
-        ci = pi
-      } else break
-    }
+fun findPal(str: ByteArray, s: Int, e: Int, fr: Int, to: Int, dp: IntArray) {
+  var l = s
+  var r = e
+  while (true) if (l < fr || r > to || !isPal(str, l, r)) break
+  else {
+    dp[r] = minOf(dp[r], dp[l - 1] + 1)
+    l--
+    r++
   }
+}
 
-  fun pop(): Int {
-    if (len == 0) return 0
-    val v = heap[root]
-    val x = heap[len--]
-
-    var pi = root
-    var ci = root shl 1
-    while (ci <= len) {
-      val ri = ci + 1
-      if (ri <= len && heap[ri] > heap[ci]) ci++
-      if (heap[ci] <= x) break
-      heap[pi] = heap[ci]
-      pi = ci
-      ci = pi shl 1
-    }
-    heap[pi] = x
-    return v
+fun isPal(str: ByteArray, l: Int, r: Int): Boolean {
+  repeat((r - l + 1) / 2) {
+    if (str[l + it] != str[r - it]) return false
   }
+  return true
 }
 
 /**
 
-[IN] 100자
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+[IN]
+AAAACAACCB
 [OUT]
-1
+4
+
+[IN]
+EECED
+[OUT]
+3
+
+[IN]
+BBBCCCCBBACC
+[OUT]
+4
+
+[IN]
+EBEECDCADBEEEAECD
+[OUT]
+10
+
+[I]
+CBCAACCACC
+[O]
+3
 
  */
 
-//      println("[$s, $e] -> $l, $r (len=$len)")
+////      println("[$m][${toChar(str[m])}] [CASE 1] [$l1,$r1] vs prv=${dp[l1 - 1]}, cur= ${dp[r1]}")
+//  for (i in 0 until N) println("dp[$i] = ${dp[i]}")
