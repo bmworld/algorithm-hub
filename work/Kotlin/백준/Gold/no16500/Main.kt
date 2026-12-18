@@ -2,7 +2,7 @@ package 백준.Gold.no16500
 
 import java.io.BufferedInputStream
 
-const val IBS = 1 shl 14
+const val IBS = 1 shl 11
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -28,46 +28,45 @@ fun i(): Int {
 
 private const val a: Byte = 97
 private const val MAX_LEN = 100
-val sb = StringBuilder(MAX_LEN)
-fun s(): String {
+private const val CAP = MAX_LEN + 1
+fun s(buf: ByteArray, r: Int, CAP: Int): Int {
   var b: Byte
-  while (r().also { b = it } >= a) sb.append(b.toInt().toChar())
-  val r = sb.toString()
-  sb.clear()
-  return r
+  var len = 0
+  while (r().also { b = it } >= a) buf[pos(r, len++, CAP)] = b
+  buf[r * CAP + (CAP - 1)] = len.toByte()
+  return len
 }
 
-const val ASZ = 26
-fun main() {
-  val S = s()
-  val EOS = S.length
+fun pos(r: Int, c: Int, CAP: Int): Int = r * CAP + c
 
-  val A = Array(ASZ) { mutableListOf<String>() }
-  fun getIdx(ch: Char): Int = ch.code - a
+fun main() {
+  val s = ByteArray(CAP)
+  val sSz = s(s, 0, CAP)
 
   val N = i()
-  repeat(N) {
-    val s = s()
-    A[getIdx(s[0])].add(s)
-  }
+  val C = MAX_LEN + 1
+  val A = ByteArray(N * C)
+  repeat(N) { r -> s(A, r, C) }
 
-  val ch = BooleanArray(EOS)
-  val q = IntArray(EOS)
+  val ch = BooleanArray(sSz)
+  val q = IntArray(sSz)
   var qh = 0
   var qt = 0
 
   q[qt++] = 0
   bfs@ while (qh < qt) {
     var i = q[qh++]
-    a@ for (a in A[getIdx(S[i])]) {
-      val eoa = a.length
-      val ni = i + eoa
-      if (ni > EOS || ch[ni - 1]) continue@a
-      for (j in 0 until eoa)
-        if (a[j] != S[i + j]) continue@a
+    repeat(N) { r ->
+      val sz = A[pos(r, C - 1, C)].toInt()
+      val ni = i + sz
+      if (ni > sSz || ch[ni - 1]) return@repeat
+      val aOffset = pos(r, 0, C)
+
+      for (j in aOffset until aOffset + sz)
+        if (A[j] != s[i + j - aOffset]) return@repeat
       ch[ni - 1] = true
 
-      if (ni == EOS) {
+      if (ni == sSz) {
         print(1)
         return
       } else q[qt++] = ni
@@ -95,3 +94,5 @@ fz
 [O]
 0
  */
+
+//        println("[$r] [$sz] A[$j] = ${toChar(A[j])} vs str[${i + j}] ${toChar(s[i + j - stt])}")
