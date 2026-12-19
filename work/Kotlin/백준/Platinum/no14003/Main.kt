@@ -1,4 +1,4 @@
-package 백준.Platium.no14003
+package 백준.Platinum.no14003
 
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
