@@ -23,7 +23,7 @@ fun r(): Byte {
 
 private val ㄱ_ㅎ = 0xE0..0xEF
 private const val HEX_MASK = 0xFF
-private const val FIRST_HEX_MASK_Of_HANGUL = 0x3F
+private const val FIRST_HEX_MASK_Of_HANGUL = 0x0F
 private const val SECOND_AND_THIRD_HEX_MASK_Of_HANGUL = 0x3F
 private fun readUnsigned(): Int = r().toInt() and HEX_MASK
 fun readHangul(buf: CharArray): Int {
@@ -76,33 +76,23 @@ fun main() {
   val s2 = CharArray(MAX_SZ)
   val s2sz = readHangul(s2)
 
-  val Y = 1 + s2sz
-  val prv = IntArray(Y)
-  val cur = IntArray(Y)
+  var dp = IntArray(1 + s2sz)
 
   repeat(s1sz) { i ->
     val c1 = s1[i]
+    var prvBest = 0
     repeat(s2sz) { j ->
       val y = j + 1
       val c2 = s2[j]
-      prv[y] = cur[y]
-      cur[y] =
-        if (c1 == c2) prv[y - 1] + 1
-        else maxOf(prv[y], cur[y - 1])
+      val prv = dp[y]
+      dp[y] =
+        if (c1 == c2) prvBest + 1
+        else maxOf(prv, dp[y - 1])
+
+      prvBest = prv
     }
   }
 
-  w(cur[Y - 1])
+  w(dp[s2sz])
   O.flush()
 }
-
-/**
-[I]
-가나다라가나다라
-가다나가다라
-[O]
-5
- */
-
-//s1.copyOf(s1sz).forEach { println("[s1] $it") }
-//s2.copyOf(s2sz).forEach { println("[s2] $it") }
