@@ -48,32 +48,30 @@ fun main() {
 
   val s2 = ByteArray(MAX_SZ)
   val s2sz = s(s2, null, null)
-  val dp = IntArray(s1sz)
 
-  var ans = 0
-  repeat(s2sz) {
-    val i2 = s2sz - (it + 1)
-    var i1 = posHead[s2[i2].toInt()]
-    while (i1 != EMPTY) {
-      val r = minOf(s1sz - i1, s2sz - i2)
-      if (r <= ans) {
-        i1 = posNext[i1]
+  var l = 0
+  var r = 0
+  while (r < s2sz) {
+    var l1 = posHead[s2[l].toInt()]
+    while (l1 != EMPTY) {
+      val maxD = minOf(s1sz - l1, s2sz - l)
+      if (maxD <= r - l + 1) {
+        l1 = posNext[l1]
         continue
       }
 
-      var len = 1
-      for (l in 1 until r) {
-        val i = i1 + l
-        if (s1[i] != s2[i2 + l] || l < dp[i]) break else {
-          dp[i] = l
-          len++
-        }
+      for (d in 1 until maxD) {
+        val nr2 = l + d
+        if (s1[l1 + d] != s2[nr2]) break
+        if (nr2 > r) r = nr2
       }
 
-      if (len > ans) ans = len
-      i1 = posNext[i1]
+      l1 = posNext[l1]
     }
+
+    l++
+    r++
   }
 
-  print(ans)
+  print(r - l + 1)
 }
