@@ -273,3 +273,39 @@ class MaxHeap(size: Int) {
 
   fun top(): Int = heap[root]
 }
+
+// ===== 한글 입력 처리 =================================================================
+private val ㄱ_ㅎ = 0xE0..0xEF
+private const val HEX_MASK = 0xFF
+private const val FIRST_HEX_MASK_Of_HANGUL = 0x3F
+private const val SECOND_AND_THIRD_HEX_MASK_Of_HANGUL = 0x3F
+private fun readUnsigned(): Int = r().toInt() and HEX_MASK
+fun readHangul(buf: CharArray): Int {
+  var i = 0
+  var b1: Int
+  do {
+    b1 = readUnsigned()
+  } while (b1 == 10)
+
+  while (b1 in ㄱ_ㅎ) {
+    b1 = b1 and FIRST_HEX_MASK_Of_HANGUL
+    val b2 = r().toInt() and SECOND_AND_THIRD_HEX_MASK_Of_HANGUL
+    val b3 = r().toInt() and SECOND_AND_THIRD_HEX_MASK_Of_HANGUL
+
+    buf[i++] = (
+      (b1 shl 12)
+        or (b2 shl 6)
+        or b3
+      ).toChar()
+
+    b1 = readUnsigned()
+  }
+
+  return i
+}
+
+fun r(): Byte {
+  // 별도 구현
+  return 0
+}
+// ======================================================================
