@@ -1,11 +1,8 @@
 package 백준.Gold.no15482
 
 import java.io.BufferedInputStream
-import java.io.BufferedOutputStream
 
 const val IBS = 1 shl 11
-const val OBS = 1 shl 4
-val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -21,12 +18,15 @@ fun r(): Byte {
   return IB[Ii++]
 }
 
+private const val EMPTY_LOC = -1
+private const val 가_CODE = '가'.code
+private const val 힣_CODE = '힣'.code
 private val ㄱ_ㅎ = 0xE0..0xEF
 private const val HEX_MASK = 0xFF
 private const val FIRST_HEX_MASK_Of_HANGUL = 0x0F
 private const val SECOND_AND_THIRD_HEX_MASK_Of_HANGUL = 0x3F
 private fun readUnsigned(): Int = r().toInt() and HEX_MASK
-fun readHangul(buf: CharArray, mapper: HashMap<Char, MutableList<Int>>?): Int {
+fun readHangul(buf: CharArray): Int {
   var i = 0
   var b1: Int
   do {
@@ -42,13 +42,7 @@ fun readHangul(buf: CharArray, mapper: HashMap<Char, MutableList<Int>>?): Int {
       (b1 shl 12)
         or (b2 shl 6)
         or b3
-      ).toChar().also {
-        if (mapper != null) {
-          val list = mapper[it]
-          if (list == null) mapper[it] = mutableListOf(i)
-          else mapper[it]!! += i
-        }
-      }
+      ).toChar()
 
     i++
     b1 = readUnsigned()
@@ -57,48 +51,37 @@ fun readHangul(buf: CharArray, mapper: HashMap<Char, MutableList<Int>>?): Int {
   return i
 }
 
-const val WS = 10
-val WB = ByteArray(WS)
-fun w(
-  num: Int
-) {
-  var v = if (num >= 0) num
-  else {
-    O.write(45)
-    -num
-  }
-  var pos = WS - 1
-  do {
-    WB[pos--] = (v % 10 + 48).toByte()
-    v /= 10
-  } while (v > 0)
-  O.write(WB, ++pos, WS - pos)
-}
-
-
 const val MAX_SZ = 1000
 fun main() {
-  val locMapper = HashMap<Char, MutableList<Int>>()
   val s1 = CharArray(MAX_SZ)
-  val s1sz = readHangul(s1, locMapper)
+  val s1sz = readHangul(s1)
   val s2 = CharArray(MAX_SZ)
-  val s2sz = readHangul(s2, null)
+  val s2sz = readHangul(s2)
+
+  val locHead = IntArray(힣_CODE - 가_CODE + 1) { EMPTY_LOC }
+  val locNext = IntArray(s1sz) { EMPTY_LOC }
+  fun locPos(x: Char): Int = x.code - 가_CODE
+
+  repeat(s1sz) { loc ->
+    val x = s1[loc]
+    val pos = locPos(x)
+    val h = locHead[pos]
+    locHead[pos] = loc
+    if (h != EMPTY_LOC) locNext[loc] = h
+  }
 
   val lis = IntArray(minOf(s1sz, s2sz))
   var len = 0
-
   repeat(s2sz) { i ->
-    val loc = locMapper[s2[i]]
-    if (loc == null) return@repeat
-    for (j in loc.size - 1 downTo 0) {
-      val x = loc[j]
+    var x = locHead[locPos(s2[i])]
+    while (x != EMPTY_LOC) {
       if (len == 0 || x > lis[len - 1]) lis[len++] = x
       else updateLis(lis, 0, len - 1, x)
+      x = locNext[x]
     }
   }
 
-  w(len)
-  O.flush()
+  print(len)
 }
 
 fun updateLis(lis: IntArray, s: Int, e: Int, x: Int) {
@@ -116,10 +99,3 @@ fun updateLis(lis: IntArray, s: Int, e: Int, x: Int) {
 
   lis[l] = x
 }
-
-/**
-가 = 44032
-힣 = 55203
-println("[$s, $e] l=$l, $x, ${lis.contentToString()}")
-
- */
