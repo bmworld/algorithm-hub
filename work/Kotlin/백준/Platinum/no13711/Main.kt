@@ -27,19 +27,13 @@ fun i(): Int {
 
 fun main() {
   val N = i()
-  val locHead = IntArray(N + 1)
-
-  val A = IntArray(N) { loc ->
-    val x = i()
-    locHead[x] = loc
-    x
-  }
-  val B = IntArray(N) { i() }
+  val loc = IntArray(N + 1)
+  repeat(N) { loc[i()] = it }
 
   val lis = IntArray(N)
   var len = 0
-  repeat(N) { i ->
-    val x = locHead[B[i]]
+  repeat(N) {
+    val x = loc[i()]
     if (len == 0 || x > lis[len - 1]) lis[len++] = x
     else updateLis(lis, 0, len - 1, x)
   }
