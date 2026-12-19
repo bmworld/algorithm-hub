@@ -25,10 +25,9 @@ fun i(): Int {
   return x
 }
 
-const val EMPTY_LOC = -1
 fun main() {
   val N = i()
-  val locHead = IntArray(N + 1) { EMPTY_LOC }
+  val locHead = IntArray(N + 1)
 
   val A = IntArray(N) { loc ->
     val x = i()
@@ -40,9 +39,7 @@ fun main() {
   val lis = IntArray(N)
   var len = 0
   repeat(N) { i ->
-    var x = locHead[B[i]]
-    if (x == EMPTY_LOC) return@repeat
-
+    val x = locHead[B[i]]
     if (len == 0 || x > lis[len - 1]) lis[len++] = x
     else updateLis(lis, 0, len - 1, x)
   }
@@ -56,9 +53,8 @@ fun updateLis(lis: IntArray, s: Int, e: Int, x: Int) {
 
   while (l < r) {
     val m = (l + r) shr 1
-    val mx = lis[m]
     when {
-      x > mx -> l = m + 1
+      x > lis[m] -> l = m + 1
       else -> r = m
     }
   }
