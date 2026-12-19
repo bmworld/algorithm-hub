@@ -18,22 +18,19 @@ fun r(): Byte {
   return IB[Ii++]
 }
 
-fun s(buf: ByteArray, posHead: IntArray?, posNext: IntArray?): Int {
+fun s(buf: ByteArray, head: IntArray?, next: IntArray?): Int {
   var b: Byte
-
-  var len = 0
-  while (r().also { b = it } >= A) buf[len] = (b - A).also { alpha ->
-    if (posHead != null && posNext != null) {
-      val h = posHead[alpha]
-      posHead[alpha] = len
-      if (h != EMPTY) posNext[len] = h
+  var i = 0
+  while (r().also { b = it } >= A) buf[i] = (b - A).also { char ->
+    if (head != null && next != null) {
+      val h = head[char]
+      head[char] = i
+      if (h != EMPTY) next[i] = h
     }
-    len++
+    i++
   }.toByte()
-
-  return len
+  return i
 }
-
 
 const val A: Byte = 65
 const val EMPTY = -1
@@ -41,37 +38,37 @@ const val ALPHBT_SZ = 26
 const val MAX_SZ = 4_000
 
 fun main() {
-  val s1 = ByteArray(MAX_SZ)
   val posHead = IntArray(ALPHBT_SZ) { EMPTY }
   val posNext = IntArray(MAX_SZ) { EMPTY }
+  val s1 = ByteArray(MAX_SZ)
   val s1sz = s(s1, posHead, posNext)
 
   val s2 = ByteArray(MAX_SZ)
   val s2sz = s(s2, null, null)
 
-  var l = 0
-  var r = 0
-  while (r < s2sz) {
-    var l1 = posHead[s2[l].toInt()]
+  var l2 = 0
+  var r2 = -1
+  while (l2 < s2sz && r2 < s2sz) {
+    var l1 = posHead[s2[l2].toInt()]
     while (l1 != EMPTY) {
-      val maxD = minOf(s1sz - l1, s2sz - l)
-      if (maxD <= r - l + 1) {
+      val maxD = minOf(s1sz - l1, s2sz - l2)
+      if (maxD <= r2 - l2 + 1) {
         l1 = posNext[l1]
         continue
       }
 
-      for (d in 1 until maxD) {
-        val nr2 = l + d
-        if (s1[l1 + d] != s2[nr2]) break
-        if (nr2 > r) r = nr2
-      }
+      for (d in 1..maxD)
+        if (d >= maxD || s2[l2 + d] != s1[l1 + d]) {
+          r2 = maxOf(r2, l2 + d - 1)
+          break
+        }
 
       l1 = posNext[l1]
     }
 
-    l++
-    r++
+    l2++
+    r2++
   }
 
-  print(r - l + 1)
+  print(maxOf(0, r2 - l2 + 1))
 }
