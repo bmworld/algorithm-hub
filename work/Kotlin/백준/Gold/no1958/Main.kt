@@ -3,7 +3,7 @@ package 백준.Gold.no1958
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 305
+const val IBS = 1 shl 8
 const val OBS = 1 shl 4
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -56,7 +56,6 @@ fun main() {
   val s3 = ByteArray(MAX_SZ)
   val s3sz = s(s3)
 
-//  val X = 1 + s1sz
   val Y = 1 + s2sz
   val Z = 1 + s3sz
   val prv = IntArray(Y * Z)
@@ -65,7 +64,6 @@ fun main() {
   fun pos(y: Int, z: Int): Int = y * Z + z
 
   repeat(s1sz) { i ->
-//    val x = i + 1
     val c1 = s1[i]
     repeat(s2sz) { j ->
       val y = j + 1
@@ -75,8 +73,9 @@ fun main() {
         val c3 = s3[k]
         val here = pos(y, z)
         prv[here] = cur[here]
-        cur[here] = if (c1 == c2 && c2 == c3) prv[pos(y - 1, z - 1)] + 1
-        else maxOf(prv[here], cur[pos(y, z - 1)])
+        cur[here] =
+          if (c1 == c2 && c2 == c3) prv[pos(y - 1, z - 1)] + 1
+          else maxOf(prv[here], cur[pos(y, z - 1)], cur[pos(y - 1, z)])
       }
     }
   }
@@ -87,16 +86,22 @@ fun main() {
 
 /**
 [I]
-qqq
-qq
-qqqqq
-[O]
-2
-
-[I]
-bb
-bk
-kabalka
+dib
+ibc
+cb
 [O]
 1
+
+[I]
+ee
+eney
+ee
+[O]
+2
  */
+
+//println("[y=$y, z=$z] cur=${cur[pos(y, z)]}" +
+//" vs y-prv=${prv[pos(y, z)]}" +
+//" vs y-cur=${cur[pos(y - 1, z - 1)]}" +
+//" vs z-cur=${cur[pos(y, z - 1)]}" +
+//" vs best=${prv[pos(y - 1, z - 1)]}")
