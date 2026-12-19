@@ -61,15 +61,16 @@ fun main() {
         continue
       }
 
-      for (l in 0 until r) {
+      var len = 1
+      for (l in 1 until r) {
         val i = i1 + l
-        val nxt = l + 1
-        if (s1[i] != s2[i2 + l] || nxt < dp[i]) {
-          if (l > ans) ans = l
-          break
-        } else dp[i] = nxt
+        if (s1[i] != s2[i2 + l] || l < dp[i]) break else {
+          dp[i] = l
+          len++
+        }
       }
 
+      if (len > ans) ans = len
       i1 = posNext[i1]
     }
   }
