@@ -48,35 +48,31 @@ fun main() {
 
   val s2 = ByteArray(MAX_SZ)
   val s2sz = s(s2, null, null)
+  val dp = IntArray(s1sz)
 
   var ans = 0
-  repeat(s2sz) { i2 ->
+  repeat(s2sz) {
+    val i2 = s2sz - (it + 1)
     var i1 = posHead[s2[i2].toInt()]
     while (i1 != EMPTY) {
-      val len1 = s1sz - i1
-      val len2 = s2sz - i2
-      val len = minOf(len1, len2)
-      if (len <= ans) {
+      val r = minOf(s1sz - i1, s2sz - i2)
+      if (r <= ans) {
         i1 = posNext[i1]
         continue
       }
 
-      var t = 0
-      for (i in 0 until len) {
-        if (s1[i1 + i] != s2[i2 + i]) break
-        t++
+      for (l in 0 until r) {
+        val i = i1 + l
+        val nxt = l + 1
+        if (s1[i] != s2[i2 + l] || nxt < dp[i]) {
+          if (l > ans) ans = l
+          break
+        } else dp[i] = nxt
       }
 
       i1 = posNext[i1]
-      if (t > ans) ans = t
     }
   }
 
   print(ans)
 }
-
-//  println("s1 = ${s1Head.contentToString()}")
-//  println("s1 = ${s1Next.copyOf(s1sz).contentToString()}")
-
-// println(
-//        "s1[${i1}] = ${toChar(s1[i1] + A)} -> $t")
