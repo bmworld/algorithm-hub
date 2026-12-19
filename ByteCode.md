@@ -1,165 +1,148 @@
-# 💡 ASCII Code Map
+# 💡 ASCII & HEX Code Map
 
-## 개요
+## 1️⃣ ASCII Code Map
 
-ASCII(=American Standard Code for Information Interchange)는
-**`0 ~ 127`** 범위의 정수값으로서 각 숫자에 문자나 제어 문자가 매핑된다.
+ASCII는 문자와 `0~127`의 정수값을 대응시킨다.
 
-> Byte는 -128~127 범위를 가지지만, 실제 바이트 값은 0~255이며  
-> `unsigned = (byte.toInt() and 0xFF)` 로 해석됨.  
-> ASCII는 0~127까지만 유효하며, 128~255는 인코딩마다 다른 확장 영역임.
+### Mini Map
 
-📎 참고
-• 표준 ASCII: https://www.asciitable.com￼
-• UTF-8: ASCII 포함하며, 0~127 구간은 동일
+| Decimal | 설명        |
+|---------|-----------|
+| 0–31    | 제어 문자     |
+| 32–47   | 공백·특수문자   |
+| 48–57   | 숫자 `0–9`  |
+| 58–64   | 특수문자      |
+| 65–90   | 대문자 `A–Z` |
+| 91–96   | 특수문자      |
+| 97–122  | 소문자 `a–z` |
+| 123–126 | 특수문자      |
+| 127     | DEL       |
 
+### Total Map
+
+**10진수(Decimal) 기준.** 각 열은 시작값부터 `+0~+7`을 나타낸다.
+
+| DEC | +0  | +1  | +2  | +3  | +4  | +5  | +6  | +7  |
+|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| 0   | NUL | SOH | STX | ETX | EOT | ENQ | ACK | BEL |
+| 8   | BS  | HT  | LF  | VT  | FF  | CR  | SO  | SI  |
+| 16  | DLE | DC1 | DC2 | DC3 | DC4 | NAK | SYN | ETB |
+| 24  | CAN | EM  | SUB | ESC | FS  | GS  | RS  | US  |
+| 32  | SP  | !   | "   | #   | $   | %   | &   | '   |
+| 40  | (   | )   | *   | +   | ,   | -   | .   | /   |
+| 48  | 0   | 1   | 2   | 3   | 4   | 5   | 6   | 7   |
+| 56  | 8   | 9   | :   | ;   | <   | =   | >   | ?   |
+| 64  | @   | A   | B   | C   | D   | E   | F   | G   |
+| 72  | H   | I   | J   | K   | L   | M   | N   | O   |
+| 80  | P   | Q   | R   | S   | T   | U   | V   | W   |
+| 88  | X   | Y   | Z   | [   | \   | ]   | ^   | _   |
+| 96  | `   | a   | b   | c   | d   | e   | f   | g   |
+| 104 | h   | i   | j   | k   | l   | m   | n   | o   |
+| 112 | p   | q   | r   | s   | t   | u   | v   | w   |
+| 120 | x   | y   | z   | {   | \|  | }   | ~   | DEL |
+
+### 주요 제어 문자
+
+| 문자    | Decimal | 의미              |
+|-------|--------:|-----------------|
+| `\0`  |       0 | NUL             |
+| `\t`  |       9 | Tab             |
+| `\n`  |      10 | Line Feed       |
+| `\r`  |      13 | Carriage Return |
+| Space |      32 | 공백              |
 
 ---
 
-## Mini Map
+## 2️⃣ HEX Code Map
 
-| 범위      | 설명            | 예시                          |
-|---------|---------------|-----------------------------|
-| 0–31    | 제어 문자 (표시 불가) | `\n(10)`, `\r(13)`          |
-| 32–47   | 공백 및 특수문자     | space(32), !\"#$%&'()*+,-./ |
-| 48–57   | 숫자            | 0–9                         |
-| 58–64   | 특수문자          | :;<=>?@                     |
-| 65–90   | 대문자           | A–Z                         |
-| 91–96   | 괄호 및 구분자      | [ \\ ] ^ _ `                |
-| 97–122  | 소문자           | a–z                         |
-| 123–126 | 특수문자          | { &#124; } ~                |
-| 127     | 삭제(DEL)       | ␡                           |
+### 개념
 
-## Total Map
+- `0x`: 16진수 리터럴 접두사
+- 숫자: `0~9`, `A~F` (10~15)
+- HEX 1자리 = 4비트
+- HEX 2자리 = 8비트
 
-| Byte (signed) | Unsigned (0–255) |  ASCII  | Type                 |
-|--------------:|-----------------:|:-------:|:---------------------|
-|   `-128`~`-1` |      `128`~`255` |   `-`   | extended / non-ASCII |
-|             0 |                0 |  `NUL`  | control              |
-|             1 |                1 |  `SOH`  | control              |
-|             2 |                2 |  `STX`  | control              |
-|             3 |                3 |  `ETX`  | control              |
-|             4 |                4 |  `EOT`  | control              |
-|             5 |                5 |  `ENQ`  | control              |
-|             6 |                6 |  `ACK`  | control              |
-|             7 |                7 |  `BEL`  | control              |
-|             8 |                8 |  `BS`   | control              |
-|             9 |                9 |  `TAB`  | control              |
-|            10 |               10 |  `LF`   | control              |
-|            11 |               11 |  `VT`   | control              |
-|            12 |               12 |  `FF`   | control              |
-|            13 |               13 |  `CR`   | control              |
-|            14 |               14 |  `SO`   | control              |
-|            15 |               15 |  `SI`   | control              |
-|            16 |               16 |  `DLE`  | control              |
-|            17 |               17 |  `DC1`  | control              |
-|            18 |               18 |  `DC2`  | control              |
-|            19 |               19 |  `DC3`  | control              |
-|            20 |               20 |  `DC4`  | control              |
-|            21 |               21 |  `NAK`  | control              |
-|            22 |               22 |  `SYN`  | control              |
-|            23 |               23 |  `ETB`  | control              |
-|            24 |               24 |  `CAN`  | control              |
-|            25 |               25 |  `EM`   | control              |
-|            26 |               26 |  `SUB`  | control              |
-|            27 |               27 |  `ESC`  | control              |
-|            28 |               28 |  `FS`   | control              |
-|            29 |               29 |  `GS`   | control              |
-|            30 |               30 |  `RS`   | control              |
-|            31 |               31 |  `US`   | control              |
-|            32 |               32 |   ` `   | symbol               |
-|            33 |               33 |   `!`   | symbol               |
-|            34 |               34 |   `"`   | symbol               |
-|            35 |               35 |   `#`   | symbol               |
-|            36 |               36 |   `$`   | symbol               |
-|            37 |               37 |   `%`   | symbol               |
-|            38 |               38 |   `&`   | symbol               |
-|            39 |               39 |   `'`   | symbol               |
-|            40 |               40 |   `(`   | symbol               |
-|            41 |               41 |   `)`   | symbol               |
-|            42 |               42 |   `*`   | symbol               |
-|            43 |               43 |   `+`   | symbol               |
-|            44 |               44 |   `,`   | symbol               |
-|            45 |               45 |   `-`   | symbol               |
-|            46 |               46 |   `.`   | symbol               |
-|            47 |               47 |   `/`   | symbol               |
-|            48 |               48 |   `0`   | digit                |
-|            49 |               49 |   `1`   | digit                |
-|            50 |               50 |   `2`   | digit                |
-|            51 |               51 |   `3`   | digit                |
-|            52 |               52 |   `4`   | digit                |
-|            53 |               53 |   `5`   | digit                |
-|            54 |               54 |   `6`   | digit                |
-|            55 |               55 |   `7`   | digit                |
-|            56 |               56 |   `8`   | digit                |
-|            57 |               57 |   `9`   | digit                |
-|            58 |               58 |   `:`   | symbol               |
-|            59 |               59 |   `;`   | symbol               |
-|            60 |               60 |   `<`   | symbol               |
-|            61 |               61 |   `=`   | symbol               |
-|            62 |               62 |   `>`   | symbol               |
-|            63 |               63 |   `?`   | symbol               |
-|            64 |               64 |   `@`   | symbol               |
-|            65 |               65 |   `A`   | upper                |
-|            66 |               66 |   `B`   | upper                |
-|            67 |               67 |   `C`   | upper                |
-|            68 |               68 |   `D`   | upper                |
-|            69 |               69 |   `E`   | upper                |
-|            70 |               70 |   `F`   | upper                |
-|            71 |               71 |   `G`   | upper                |
-|            72 |               72 |   `H`   | upper                |
-|            73 |               73 |   `I`   | upper                |
-|            74 |               74 |   `J`   | upper                |
-|            75 |               75 |   `K`   | upper                |
-|            76 |               76 |   `L`   | upper                |
-|            77 |               77 |   `M`   | upper                |
-|            78 |               78 |   `N`   | upper                |
-|            79 |               79 |   `O`   | upper                |
-|            80 |               80 |   `P`   | upper                |
-|            81 |               81 |   `Q`   | upper                |
-|            82 |               82 |   `R`   | upper                |
-|            83 |               83 |   `S`   | upper                |
-|            84 |               84 |   `T`   | upper                |
-|            85 |               85 |   `U`   | upper                |
-|            86 |               86 |   `V`   | upper                |
-|            87 |               87 |   `W`   | upper                |
-|            88 |               88 |   `X`   | upper                |
-|            89 |               89 |   `Y`   | upper                |
-|            90 |               90 |   `Z`   | upper                |
-|            91 |               91 |   `[`   | symbol               |
-|            92 |               92 |   `\`   | symbol               |
-|            93 |               93 |   `]`   | symbol               |
-|            94 |               94 |   `^`   | symbol               |
-|            95 |               95 |   `_`   | symbol               |
-|            96 |               96 | `` ` `` | symbol               |
-|            97 |               97 |   `a`   | lower                |
-|            98 |               98 |   `b`   | lower                |
-|            99 |               99 |   `c`   | lower                |
-|           100 |              100 |   `d`   | lower                |
-|           101 |              101 |   `e`   | lower                |
-|           102 |              102 |   `f`   | lower                |
-|           103 |              103 |   `g`   | lower                |
-|           104 |              104 |   `h`   | lower                |
-|           105 |              105 |   `i`   | lower                |
-|           106 |              106 |   `j`   | lower                |
-|           107 |              107 |   `k`   | lower                |
-|           108 |              108 |   `l`   | lower                |
-|           109 |              109 |   `m`   | lower                |
-|           110 |              110 |   `n`   | lower                |
-|           111 |              111 |   `o`   | lower                |
-|           112 |              112 |   `p`   | lower                |
-|           113 |              113 |   `q`   | lower                |
-|           114 |              114 |   `r`   | lower                |
-|           115 |              115 |   `s`   | lower                |
-|           116 |              116 |   `t`   | lower                |
-|           117 |              117 |   `u`   | lower                |
-|           118 |              118 |   `v`   | lower                |
-|           119 |              119 |   `w`   | lower                |
-|           120 |              120 |   `x`   | lower                |
-|           121 |              121 |   `y`   | lower                |
-|           122 |              122 |   `z`   | lower                |
-|           123 |              123 |   `{`   | symbol               |
-|           124 |              124 |  `\| `  | symbol               |
-|           125 |              125 |   `}`   | symbol               |
-|           126 |              126 |   `~`   | symbol               |
-|           127 |              127 |  `DEL`  | control              |
+### Bit Mask Map
+
+| HEX    | Decimal | Binary      | 용도                  |
+|--------|--------:|-------------|---------------------|
+| `0x07` |       7 | `0000 0111` | 하위 3비트              |
+| `0x0F` |      15 | `0000 1111` | 하위 4비트              |
+| `0x1F` |      31 | `0001 1111` | 하위 5비트              |
+| `0x3F` |      63 | `0011 1111` | 하위 6비트              |
+| `0x7F` |     127 | `0111 1111` | 하위 7비트              |
+| `0x80` |     128 | `1000 0000` | 최상위 비트              |
+| `0xBF` |     191 | `1011 1111` | UTF-8 후속 바이트 상한     |
+| `0xC0` |     192 | `1100 0000` | 상위 2비트 검사           |
+| `0xE0` |     224 | `1110 0000` | UTF-8 3바이트 시작 패턴    |
+| `0xEF` |     239 | `1110 1111` | UTF-8 3바이트 시작 범위 상한 |
+| `0xF0` |     240 | `1111 0000` | UTF-8 4바이트 시작 패턴    |
+| `0xFF` |     255 | `1111 1111` | 하위 8비트              |
+
+### Kotlin Bit Operations
+
+| 연산     | 의미             |
+|--------|----------------|
+| `and`  | 양쪽 모두 1인 비트 유지 |
+| `or`   | 하나 이상 1인 비트 유지 |
+| `xor`  | 서로 다른 비트만 유지   |
+| `shl`  | 왼쪽 비트 이동       |
+| `shr`  | 부호 유지 오른쪽 이동   |
+| `ushr` | 0으로 채우며 오른쪽 이동 |
+
+### UTF-8 Encoding Map
+
+| 크기      | Binary Pattern                        | 시작 바이트(HEX) |
+|---------|---------------------------------------|-------------|
+| 1 Byte  | `0xxxxxxx`                            | 00–7F       |
+| 2 Bytes | `110xxxxx 10xxxxxx`                   | C2–DF       |
+| 3 Bytes | `1110xxxx 10xxxxxx 10xxxxxx`          | E0–EF       |
+| 4 Bytes | `11110xxx 10xxxxxx 10xxxxxx 10xxxxxx` | F0–F4       |
+
+※ `x`는 문자 정보이며, 유효한 UTF-8인지 판단하려면 후속 바이트도 검사해야 한다.
+
+### UTF-8 Decoding Map
+
+| 크기      | 첫 바이트 마스크 | 후속 바이트 마스크 |
+|---------|-----------|------------|
+| 1 Byte  | `0x7F`    | -          |
+| 2 Bytes | `0x1F`    | `0x3F`     |
+| 3 Bytes | `0x0F`    | `0x3F`     |
+| 4 Bytes | `0x07`    | `0x3F`     |
+
+### Character Map
+
+| 문자 | Unicode | UTF-8 (HEX) | 크기      |
+|----|---------|-------------|---------|
+| A  | U+0041  | 41          | 1 Byte  |
+| 가  | U+AC00  | EA B0 80    | 3 Bytes |
+| 힣  | U+D7A3  | ED 9E A3    | 3 Bytes |
+| 😀 | U+1F600 | F0 9F 98 80 | 4 Bytes |
+
+### Kotlin/JVM
+
+**Byte → Unsigned Int**
+
+```kotlin
+val unsigned = byte.toInt() and 0xFF
+```
+
+**UTF-8 3 Bytes → Unicode**
+
+```kotlin
+val code =
+  ((b1 and 0x0F) shl 12) or
+    ((b2 and 0x3F) shl 6) or
+    (b3 and 0x3F)
+
+val ch = code.toChar()
+```
+
+※ `b1~b3`는 0~255 정수이며, 위 코드는 유효한 3바이트 UTF-8 문자에 한정된다.
+
+**표준 UTF-8 입력**
+
+```kotlin
+val br = System.`in`.reader(Charsets.UTF_8).buffered()
+val str = br.readLine()
+```
