@@ -35,16 +35,18 @@ fun main() {
   val Bsz = s(B)
 
   var ans = 0
-  val prv = IntArray(1 + Asz)
-  val cur = IntArray(1 + Asz)
-  repeat(Bsz) { bi ->
-    val b = B[bi]
-    repeat(Asz) { ai ->
-      val a = A[ai]
-      val i = ai + 1
-      prv[i] = cur[i]
-      cur[i] = if (a != b) 0
-      else (prv[i - 1] + 1).also { if (it > ans) ans = it }
+  val dp = IntArray(1 + Asz)
+  repeat(Bsz) { i ->
+    val b = B[i]
+    var best = 0
+    repeat(Asz) { j ->
+      val prv = dp[j + 1]
+
+      dp[j + 1] = if (A[j] != b) 0
+      else (best + 1).also { if (it > ans) ans = it }
+
+      best = prv
+
     }
   }
 
