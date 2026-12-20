@@ -32,6 +32,16 @@ fun s(buf: ByteArray) {
 }
 
 const val a: Byte = 97
+const val Byte_i: Byte = 105
+const val Byte_j: Byte = 106
+const val Byte_l: Byte = 108
+const val Byte_v: Byte = 118
+const val Byte_w: Byte = 119
+fun mark(c: Byte, ans: Byte): Boolean = when {
+  c == Byte_i -> c == ans || ans == Byte_j || ans == Byte_l
+  c == Byte_v -> c == ans || ans == Byte_w
+  else -> c == ans
+}
 
 fun main() {
   val C = i()
@@ -49,10 +59,28 @@ fun main() {
       val c = i + 1
       val prv = dp[c]
       val a = test[i]
-      dp[c] = if (a == b) bst else minOf(bst, dp[c - 1], prv) + 1
+      dp[c] =
+        if (mark(a, b)) bst
+        else minOf(bst, dp[c - 1], prv) + 1
       bst = prv
     }
   }
 
   print(dp[C])
 }
+
+/**
+[I]
+5 5
+iiivv
+ijlvw
+[O]
+0
+
+[I]
+5 5
+jjllw
+ilijv
+[O]
+5
+ */
