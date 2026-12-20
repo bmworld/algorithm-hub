@@ -26,47 +26,26 @@ fun s(buf: ByteArray): Int {
 }
 
 const val A: Byte = 65
-const val EMPTY = -1
-const val ALPHBT_SZ = 26
 const val MAX_SZ = 4_000
 
 fun main() {
-  val head = IntArray(ALPHBT_SZ) { EMPTY }
-  val next = IntArray(MAX_SZ) { EMPTY }
-  val s1 = ByteArray(MAX_SZ)
-  val s1sz = s(s1)
-  repeat(s1sz) {
-    val i = s1sz - (it + 1)
-    val x = s1[i].toInt()
-    val h = head[x]
-    head[x] = i
-    if (h != EMPTY) next[i] = h
-  }
-
-  val s2 = ByteArray(MAX_SZ)
-  val s2sz = s(s2)
+  val A = ByteArray(MAX_SZ)
+  val Asz = s(A)
+  val B = ByteArray(MAX_SZ)
+  val Bsz = s(B)
 
   var ans = 0
-  var l = 0
-  var r = 0
-  while (l < s2sz && r <= s2sz) {
-    var l1 = head[s2[l].toInt()]
-    while (l1 != EMPTY) {
-      val maxD = minOf(s1sz - l1, s2sz - l)
-      if (maxD <= ans) break
-
-      for (d in 1..maxD)
-        if (d >= maxD || s2[l + d] != s1[l1 + d]) {
-          r = maxOf(r, l + d)
-          break
-        }
-
-      ans = maxOf(ans, r - l)
-      l1 = next[l1]
+  val prv = IntArray(1 + Asz)
+  val cur = IntArray(1 + Asz)
+  repeat(Bsz) { bi ->
+    val b = B[bi]
+    repeat(Asz) { ai ->
+      val a = A[ai]
+      val i = ai + 1
+      prv[i] = cur[i]
+      cur[i] = if (a != b) 0
+      else (prv[i - 1] + 1).also { if (it > ans) ans = it }
     }
-
-    l++
-    r++
   }
 
   print(ans)
