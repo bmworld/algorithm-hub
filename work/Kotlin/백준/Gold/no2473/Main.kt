@@ -59,7 +59,7 @@ fun main() {
       if (d3 == 0) break
     }
 
-    if (lx + 2 * rx < 0) l++
+    if (abs(lx) > abs(rx)) l++
     else r--
   }
 
@@ -73,8 +73,8 @@ fun findClosest(a: IntArray, s: Int, e: Int, x: Int): Int {
     val m = (l + r) shr 1
     val mx = a[m]
     when {
-      mx < x -> r = m
-      mx > x -> l = m
+      mx < x -> l = m
+      mx > x -> r = m
       else -> return mx
     }
   }
@@ -121,20 +121,17 @@ fun qs3w(
 
 /**
 [I]
-4
-7 9 -10 5
+6
+0 7 -8 -7 6 4
 [O]
--10 5 9
+-7 0 7
+
 [I]
-7
-7 -8 4 3 11 9 -10
+5
+-11, -9, -7, 4, 7
 [O]
--10 3 7
-[I]
-4
--2 -3 -5 1
-[O]
--3 -2 1
+-11 4 7
+
  */
 
 //    println("[$l ~ $r] $lx, $mx, $rx, in ${a.contentToString()}")
