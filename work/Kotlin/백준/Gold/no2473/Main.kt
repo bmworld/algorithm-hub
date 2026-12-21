@@ -2,7 +2,7 @@ package 백준.Gold.no2473
 
 import java.io.BufferedInputStream
 
-const val IBS = 1 shl 18
+const val IBS = 1 shl 15
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -48,44 +48,29 @@ fun main() {
 
   repeat(N - 2) l@{ l ->
     val lx = a[l]
-    repeat(end - (l + 1)) r@{ i ->
-      val r = end - i
+    var m = l + 1
+    var r = end
+    while (m < r) {
+      val mx = a[m]
       val rx = a[r]
-      val d2 = lx + rx
-      val mx = findClosest(a, l + 1, r - 1, -d2)
-      val d3 = abs(d2.toLong() + mx)
-      when {
-        d3 == 0L -> return print("$lx $mx $rx")
-        d3 < minD -> {
-          x1 = lx
-          x2 = mx
-          x3 = rx
-          minD = d3
-        }
-        lx + rx <= 0 -> return@l
+
+      val comp = mx + rx
+      val d = lx.toLong() + comp
+
+      if (d == 0L) return print("$lx $mx $rx")
+      else if (abs(d) < minD) {
+        x1 = lx
+        x2 = mx
+        x3 = rx
+        minD = abs(d)
       }
+
+      if (comp < -lx) m++
+      else r--
     }
   }
 
   print("$x1 $x2 $x3")
-}
-
-fun findClosest(a: IntArray, s: Int, e: Int, x: Int): Int {
-  var l = s
-  var r = e
-  while (l + 1 < r) {
-    val m = (l + r) shr 1
-    val mx = a[m]
-    when {
-      mx < x -> l = m
-      mx > x -> r = m
-      else -> return mx
-    }
-  }
-
-  val lx = a[l]
-  val rx = a[r]
-  return if (abs(lx - x) <= abs(rx - x)) lx else rx
 }
 
 fun swap(
@@ -151,6 +136,7 @@ fun qs3w(
 10
 -10 -9 -8 -7 -6 -5 -4 -3 -2 -1
 [O]
+-3 -2 -1
  */
 
-//      println("[$l ~ $r] $d3 ($lx + $mx + $rx)")
+// println("[$l][$m ~ $r] $d ($lx + $mx + $rx)")
