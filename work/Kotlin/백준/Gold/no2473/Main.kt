@@ -66,7 +66,6 @@ fun main() {
         else pd3 = d3
       }
 
-      l++
     } else {
       for (m in l + 1 until r) {
         val mx = a[m]
@@ -81,9 +80,9 @@ fun main() {
         if (d3 >= pd3) break
         else pd3 = d3
       }
-
-      r--
     }
+
+    if (pd3 < 0) l++ else r--
   }
 
   print("$x1 $x2 $x3")
@@ -123,3 +122,13 @@ fun qs3w(
   qs3w(a, l, pl - 1)
   qs3w(a, pr + 1, r)
 }
+
+/**
+[I]
+4
+7 9 -10 5
+
+[O]
+-10 5 9
+
+ */
