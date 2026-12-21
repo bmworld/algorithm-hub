@@ -162,8 +162,8 @@ fun qs3w(
       else -> pos++
     }
   }
-  qs(a, l, pl - 1)
-  qs(a, pr + 1, r)
+  qs3w(a, l, pl - 1)
+  qs3w(a, pr + 1, r)
 }
 
 fun qs(
