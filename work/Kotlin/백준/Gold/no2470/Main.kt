@@ -2,7 +2,7 @@ package 백준.Gold.no2470
 
 import java.io.BufferedInputStream
 
-const val IBS = 1 shl 19
+const val IBS = 1 shl 20
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -35,6 +35,7 @@ fun abs(x: Int): Int = if (x < 0) -x else x
 fun main() {
   val N = i()
   val a = IntArray(N) { i() }
+  qs3w(a, 0, N - 1)
 
   var minD = Int.MAX_VALUE
   var ml = 0
@@ -60,4 +61,38 @@ fun main() {
   }
 
   print("$ml $mr")
+}
+
+fun swap(
+  a: IntArray,
+  i: Int,
+  j: Int,
+) {
+  val tmp = a[i]
+  a[i] = a[j]
+  a[j] = tmp
+}
+
+fun qs3w(
+  a: IntArray,
+  l: Int,
+  r: Int,
+) {
+  if (l >= r) return
+
+  var pos = l
+  var pl = l
+  var pr = r
+  val piv = a[(l + r) shr 1]
+
+  while (pos <= pr) {
+    val x = a[pos]
+    when {
+      x < piv -> swap(a, pos++, pl++)
+      x > piv -> swap(a, pos, pr--)
+      else -> pos++
+    }
+  }
+  qs3w(a, l, pl - 1)
+  qs3w(a, pr + 1, r)
 }
