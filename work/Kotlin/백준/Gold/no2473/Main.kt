@@ -32,38 +32,35 @@ fun i(): Int {
 
 fun abs(x: Int): Int = if (x < 0) -x else x
 
-const val INF = Int.MAX_VALUE
 fun main() {
   val N = i()
   val a = IntArray(N) { i() }
   qs3w(a, 0, N - 1)
 
-  var minD = INF
+  var minD = Int.MAX_VALUE
   var x1 = 0
   var x2 = 0
   var x3 = 0
 
   var l = 0
   var r = N - 1
-  l@ while (l + 1 < r) {
+  while (l + 1 < r) {
     val lx = a[l]
     val rx = a[r]
     val d2 = lx + rx
 
-    val mx = findClosest(a, l, r, -d2)
+    val mx = findClosest(a, l + 1, r - 1, -d2)
     val d3 = abs(d2 + mx)
     if (d3 < minD) {
-      minD = d3
       x1 = lx
       x2 = mx
       x3 = rx
+      minD = d3
+      if (d3 == 0) break
     }
 
-    when {
-      d3 == 0 -> break
-      d3 < 0 -> l++
-      else -> r--
-    }
+    if (lx + 2 * rx < 0) l++
+    else r--
   }
 
   print("$x1 $x2 $x3")
@@ -133,7 +130,11 @@ fun qs3w(
 7 -8 4 3 11 9 -10
 [O]
 -10 3 7
-
+[I]
+4
+-2 -3 -5 1
+[O]
+-3 -2 1
  */
 
-//println("[$l ~ $r] $lx, $mx, $rx")
+//    println("[$l ~ $r] $lx, $mx, $rx, in ${a.contentToString()}")
