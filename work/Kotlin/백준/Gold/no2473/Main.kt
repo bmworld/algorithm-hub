@@ -42,13 +42,12 @@ fun main() {
   var x2 = 0
   var x3 = 0
 
-  var l = 0
-  var r = N - 1
-  while (l + 1 < r) {
+
+  fun search(l: Int, r: Int) {
+    if (minD == 0 || l + 2 > r) return
     val lx = a[l]
     val rx = a[r]
     val d2 = lx + rx
-
     val mx = findClosest(a, l + 1, r - 1, -d2)
     val d3 = abs(d2 + mx)
     if (d3 < minD) {
@@ -56,12 +55,14 @@ fun main() {
       x2 = mx
       x3 = rx
       minD = d3
-      if (d3 == 0) break
     }
 
-    if (abs(lx) > abs(rx)) l++
-    else r--
+    search(l, r - 1)
+    search(l + 1, r)
+
   }
+
+  search(0, N - 1)
 
   print("$x1 $x2 $x3")
 }
@@ -83,7 +84,6 @@ fun findClosest(a: IntArray, s: Int, e: Int, x: Int): Int {
   val rx = a[r]
   return if (abs(lx - x) <= abs(rx - x)) lx else rx
 }
-
 
 fun swap(
   a: IntArray,
@@ -131,6 +131,13 @@ fun qs3w(
 -11, -9, -7, 4, 7
 [O]
 -11 4 7
+
+[I]
+5
+-9 -6 -5 10 11
+[O]
+-6 -5 11
+
 
  */
 
