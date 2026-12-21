@@ -45,47 +45,46 @@ fun main() {
 
   var l = 0
   var r = N - 1
-  while (l + 1 < r) {
+  l@ while (l + 1 < r) {
     val lx = a[l]
     val rx = a[r]
     val d2 = lx + rx
 
-    var pd3 = INF
-    if (d2 < 0) {
-      for (m in r - 1 downTo l + 1) {
-        val mx = a[m]
-        val d3 = abs(d2 + mx)
-        if (d3 < minD) {
-          minD = d3
-          x1 = lx
-          x2 = mx
-          x3 = rx
-          if (minD == 0) break
-        }
-        if (d3 >= pd3) break
-        else pd3 = d3
-      }
-
-    } else {
-      for (m in l + 1 until r) {
-        val mx = a[m]
-        val d3 = abs(d2 + mx)
-        if (d3 < minD) {
-          minD = d3
-          x1 = lx
-          x2 = mx
-          x3 = rx
-          if (minD == 0) break
-        }
-        if (d3 >= pd3) break
-        else pd3 = d3
-      }
+    val mx = findClosest(a, l, r, -d2)
+    val d3 = abs(d2 + mx)
+    if (d3 < minD) {
+      minD = d3
+      x1 = lx
+      x2 = mx
+      x3 = rx
     }
 
-    if (pd3 < 0) l++ else r--
+    when {
+      d3 == 0 -> break
+      d3 < 0 -> l++
+      else -> r--
+    }
   }
 
   print("$x1 $x2 $x3")
+}
+
+fun findClosest(a: IntArray, s: Int, e: Int, x: Int): Int {
+  var l = s
+  var r = e
+  while (l + 1 < r) {
+    val m = (l + r) shr 1
+    val mx = a[m]
+    when {
+      mx < x -> r = m
+      mx > x -> l = m
+      else -> return mx
+    }
+  }
+
+  val lx = a[l]
+  val rx = a[r]
+  return if (abs(lx - x) <= abs(rx - x)) lx else rx
 }
 
 
@@ -127,8 +126,14 @@ fun qs3w(
 [I]
 4
 7 9 -10 5
-
 [O]
 -10 5 9
+[I]
+7
+7 -8 4 3 11 9 -10
+[O]
+-10 3 7
 
  */
+
+//println("[$l ~ $r] $lx, $mx, $rx")
