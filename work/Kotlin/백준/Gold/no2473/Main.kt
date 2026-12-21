@@ -34,32 +34,35 @@ fun abs(x: Int): Int = if (x < 0) -x else x
 fun abs(x: Long): Long = if (x < 0) -x else x
 
 const val MAX_X = 1_000_000_000
-
+const val INF = MAX_X * 3L + 1
 fun main() {
   val N = i()
   val end = N - 1
   val a = IntArray(N) { i() }
   qs3w(a, 0, end)
 
-  var minD = MAX_X * 3L
+  var minD = INF
   var x1 = 0
   var x2 = 0
   var x3 = 0
 
-  repeat(N - 2) { l ->
-    repeat(end - (l + 1)) { j ->
-      val r = end - j
-      val lx = a[l]
+  repeat(N - 2) l@{ l ->
+    val lx = a[l]
+    repeat(end - (l + 1)) r@{ i ->
+      val r = end - i
       val rx = a[r]
       val d2 = lx + rx
       val mx = findClosest(a, l + 1, r - 1, -d2)
       val d3 = abs(d2.toLong() + mx)
-      if (d3 == 0L) return print("$lx $mx $rx")
-      else if (d3 < minD) {
-        x1 = lx
-        x2 = mx
-        x3 = rx
-        minD = d3
+      when {
+        d3 == 0L -> return print("$lx $mx $rx")
+        d3 < minD -> {
+          x1 = lx
+          x2 = mx
+          x3 = rx
+          minD = d3
+        }
+        lx + rx <= 0 -> return@l
       }
     }
   }
@@ -138,7 +141,16 @@ fun qs3w(
 [O]
 -6 -5 11
 
+[I]
+10
+-100 -9 -20 -4 -1 2 5 10 200 77
+[O]
+-9 -1 10
 
+[I]
+10
+-10 -9 -8 -7 -6 -5 -4 -3 -2 -1
+[O]
  */
 
-//       println("[$l ~ $r] $d3 by $lx + $mx + $rx")
+//      println("[$l ~ $r] $d3 ($lx + $mx + $rx)")
