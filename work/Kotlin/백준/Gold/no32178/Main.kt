@@ -33,32 +33,89 @@ fun i(): Int {
 fun abs(x: Long): Long = if (x < 0) -x else x
 
 fun main() {
+
   val N = i()
   val psum = LongArray(1 + N)
+  val idx = IntArray(1 + N) { it }
   repeat(N) { psum[it + 1] = psum[it] + i() }
+  qs3w(psum, idx, 1, N)
 
-  var ans = Int.MAX_VALUE
-  var D = Int.MAX_VALUE
-  var ol = 0
-  var or = 0
+  var l = 0
+  var r = 0
+  var D = Long.MAX_VALUE
+  var DX = Int.MAX_VALUE
+  for (i in 1..N) {
+    val x1 = psum[i]
+    val x1pos = idx[i]
 
-  l@ for (l in 1..N) {
-    val subt = psum[l - 1]
-    for (r in l..N) {
-      val comp = psum[r] - subt
-      val d = abs(comp)
-      if (d < D) {
-        D = d.toInt()
-        ans = comp.toInt()
-        ol = l
-        or = r
-        if (ans == 0) break@l
-      }
+    val d = abs(x1)
+    if (d < D) {
+      l = 1
+      r = x1pos
+      D = d
+      DX = x1.toInt()
+      if (D == 0L) break
+    }
+
+    if (i + 1 > N) continue
+    val x2 = psum[i + 1]
+    val d2 = x2 - x1
+    if (d2 < D) {
+      val x2pos = idx[i + 1]
+      D = d2
+      DX = (if (x1pos < x2pos) {
+        l = x1pos + 1
+        r = x2pos
+        d2
+      } else {
+        l = x2pos + 1
+        r = x1pos
+        -d2
+      }).toInt()
+      if (D == 0L) break
     }
   }
 
-  println(ans)
-  print("$ol $or")
+  println(DX)
+  print("$l $r")
 }
 
-//      println("[$l~$r] d=$d ($comp)")
+fun swap(
+  a: LongArray,
+  idx: IntArray,
+  i: Int,
+  j: Int,
+) {
+  val t1 = a[i]
+  a[i] = a[j]
+  a[j] = t1
+
+  val t2 = idx[i]
+  idx[i] = idx[j]
+  idx[j] = t2
+}
+
+fun qs3w(
+  a: LongArray,
+  idx: IntArray,
+  l: Int,
+  r: Int,
+) {
+  if (l >= r) return
+
+  var pos = l
+  var pl = l
+  var pr = r
+  val piv = a[(l + r) shr 1]
+
+  while (pos <= pr) {
+    val x = a[pos]
+    when {
+      x < piv -> swap(a, idx, pos++, pl++)
+      x > piv -> swap(a, idx, pos, pr--)
+      else -> pos++
+    }
+  }
+  qs3w(a, idx, l, pl - 1)
+  qs3w(a, idx, pr + 1, r)
+}
