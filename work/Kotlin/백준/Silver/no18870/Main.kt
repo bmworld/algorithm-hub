@@ -3,7 +3,7 @@ package 백준.Silver.no18870
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 21
+const val IBS = 1 shl 22
 const val OBS = 1 shl 20
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -51,25 +51,34 @@ fun w(
   O.write(WB, ++pos, WS - pos + 1)
 }
 
+const val MAX = 1_000_000_000
+
 fun main() {
   val N = i()
+
   val arr = IntArray(N)
-  val ch = HashMap<Int, Boolean>()
-  val uniqs = IntArray(N)
+  val pch = BooleanArray(1 + MAX)
+  val nCh = BooleanArray(MAX)
+  val unq = IntArray(N)
   var cnt = 0
   repeat(N) {
     val x = i()
     arr[it] = x
-    if (ch[x] == null) {
-      ch[x] = true
-      uniqs[cnt++] = x
+    if (x >= 0) {
+      if (!pch[x]) {
+        pch[x] = true
+        unq[cnt++] = x
+      }
+    } else if (!nCh[x + MAX]) {
+      nCh[x + MAX] = true
+      unq[cnt++] = x
     }
   }
 
-  qs3w(uniqs, 0, cnt - 1)
+  qs(unq, 0, cnt - 1)
 
   val mapper = HashMap<Int, Int>()
-  repeat(cnt) { i -> mapper += uniqs[i] to i }
+  repeat(cnt) { i -> mapper[unq[i]] = i }
   repeat(N) { w(mapper[arr[it]]!!) }
   O.flush()
 }
@@ -79,34 +88,25 @@ fun swap(
   i: Int,
   j: Int,
 ) {
-  val t1 = a[i]
+  val t = a[i]
   a[i] = a[j]
-  a[j] = t1
+  a[j] = t
 }
 
-fun qs3w(
+fun qs(
   a: IntArray,
   l: Int,
   r: Int,
 ) {
   if (l >= r) return
+  val p = (l + r) shr 1
+  val piv = a[p]
+  swap(a, p, r)
 
-  var pos = l
-  var pl = l
-  var pr = r
-  val piv = a[(l + r) shr 1]
+  var m = l
+  for (i in l until r) if (a[i] < piv) swap(a, m++, i)
+  if (piv < a[m]) swap(a, m, r)
 
-  while (pos <= pr) {
-    val x = a[pos]
-    when {
-      x < piv -> {
-        swap(a, pos++, pl++)
-
-      }
-      x > piv -> swap(a, pos, pr--)
-      else -> pos++
-    }
-  }
-  qs3w(a, l, pl - 1)
-  qs3w(a, pr + 1, r)
+  qs(a, l, m - 1)
+  qs(a, m + 1, r)
 }
