@@ -51,34 +51,24 @@ fun w(
   O.write(WB, ++pos, WS - pos + 1)
 }
 
-const val MAX = 1_000_000_000
-
 fun main() {
   val N = i()
-
   val arr = IntArray(N)
-  val pch = BooleanArray(1 + MAX)
-  val nCh = BooleanArray(MAX)
-  val unq = IntArray(N)
-  var cnt = 0
-  repeat(N) {
-    val x = i()
-    arr[it] = x
-    if (x >= 0) {
-      if (!pch[x]) {
-        pch[x] = true
-        unq[cnt++] = x
-      }
-    } else if (!nCh[x + MAX]) {
-      nCh[x + MAX] = true
-      unq[cnt++] = x
-    }
-  }
+  repeat(N) { arr[it] = i() }
 
-  qs(unq, 0, cnt - 1)
+  val copy = arr.copyOf()
+  qs3w(copy, 0, N - 1)
 
   val mapper = HashMap<Int, Int>()
-  repeat(cnt) { i -> mapper[unq[i]] = i }
+  var prv = copy[0]
+  var i = 0
+  mapper[prv] = i++
+  repeat(N - 1) {
+    val cur = copy[it + 1]
+    if (cur == prv) return@repeat
+    mapper[cur] = i++
+    prv = cur
+  }
   repeat(N) { w(mapper[arr[it]]!!) }
   O.flush()
 }
@@ -93,20 +83,26 @@ fun swap(
   a[j] = t
 }
 
-fun qs(
+fun qs3w(
   a: IntArray,
   l: Int,
   r: Int,
 ) {
   if (l >= r) return
-  val p = (l + r) shr 1
-  val piv = a[p]
-  swap(a, p, r)
 
-  var m = l
-  for (i in l until r) if (a[i] < piv) swap(a, m++, i)
-  if (piv < a[m]) swap(a, m, r)
+  var pos = l
+  var pl = l
+  var pr = r
+  val piv = a[(l + r) shr 1]
 
-  qs(a, l, m - 1)
-  qs(a, m + 1, r)
+  while (pos <= pr) {
+    val x = a[pos]
+    when {
+      x < piv -> swap(a, pos++, pl++)
+      x > piv -> swap(a, pos, pr--)
+      else -> pos++
+    }
+  }
+  qs3w(a, l, pl - 1)
+  qs3w(a, pr + 1, r)
 }
