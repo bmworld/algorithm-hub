@@ -1,0 +1,47 @@
+package util
+
+/**
+ * 용도: 알고리즘 실행시간 측정
+ */
+class testTimer(
+  private val unit: Double = 1_000_000_000.0
+) {
+
+  private var sttAt: Long = 0L
+  private var endAt: Long = 0L
+  private var lastLapAt: Long = 0L
+  private var done: Boolean = false
+
+  init {
+    start()
+  }
+
+  private fun start() {
+    sttAt = System.nanoTime()
+    lastLapAt = sttAt
+    done = false
+    printTime("start")
+  }
+
+  fun lap() {
+    check(!done) { "[Timer] Already stopped" }
+    val now = System.nanoTime()
+    val t = (now - lastLapAt) / unit
+    lastLapAt = now
+    printTime("lap", t)
+  }
+
+  fun stop() {
+    check(!done) { "[Timer] Already stopped" }
+    endAt = System.nanoTime()
+    done = true
+    printTime("stop", (endAt - sttAt) / unit)
+  }
+
+  private fun printTime(
+    title: String,
+    time: Double = 0.0
+  ) {
+    println(String.format("[Timer] $title: %.7f sec", time))
+  }
+}

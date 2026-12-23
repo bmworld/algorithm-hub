@@ -108,10 +108,18 @@ fun qs3w(
   var pr = r
   val piv = a[(l + r) shr 1]
 
+  // TODO :
+  // 시간초과 원인 추정: quickSort > Piv 을 더 잘 설정해야함
+  // ㄴ 추정근거: 최악 N^2 -> 개선 N Log N
+  // ㄴ 가설 1 : Piv = 최빈값 in l .. r
+
   while (pos <= pr) {
     val x = a[pos]
     when {
-      x < piv -> swap(a, idx, pos++, pl++)
+      x < piv -> {
+        swap(a, idx, pos++, pl++)
+
+      }
       x > piv -> swap(a, idx, pos, pr--)
       else -> pos++
     }
@@ -119,3 +127,7 @@ fun qs3w(
   qs3w(a, idx, l, pl - 1)
   qs3w(a, idx, pr + 1, r)
 }
+
+//      println("[$l~$r] d=$d ($comp)")
+//println("psum = ${psum.copyOfRange(1, N + 1).contentToString()}")
+//println("idx = ${pos.copyOfRange(1, N + 1).contentToString()}")
