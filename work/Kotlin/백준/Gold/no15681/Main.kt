@@ -3,7 +3,7 @@ package 백준.Gold.no15681
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 19
+const val IBS = 1 shl 20
 const val OBS = 1 shl 16
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -48,28 +48,51 @@ fun w(
 }
 
 const val EMPTY = -1
+const val ORPHANT = -2
+const val TWO_WAY = 2
 fun main() {
   val N = i()
   val R = i()
   val Q = i()
 
-  val g = Array(1 + N) { mutableListOf<Int>() }
-  repeat(N - 1) {
-    val a = i()
-    val b = i()
-    g[a] += b
-    g[b] += a
+  val edgeSz = N - 1
+  val nodeSz = 1 + N
+  val headE = IntArray(nodeSz) { EMPTY }
+  val nextE = IntArray(edgeSz * TWO_WAY) { EMPTY }
+  val dstn = IntArray(edgeSz * TWO_WAY) { EMPTY }
+
+  fun addNode(fr: Int, to: Int, e: Int) {
+    val h = headE[fr]
+    headE[fr] = e
+    if (h != EMPTY) nextE[e] = h
+    dstn[e] = to
   }
 
-  val size = IntArray(1 + N)
+  fun link(a: Int, b: Int, e: Int) {
+    val l = e * TWO_WAY
+    val r = l + 1
+    val min = minOf(a, b)
+    val max = maxOf(a, b)
+    addNode(min, max, l)
+    addNode(max, min, r)
+  }
+
+  repeat(edgeSz) { edge -> link(i(), i(), edge) }
+
+  val size = IntArray(nodeSz)
   fun makeTree(c: Int, p: Int): Int {
     var sz = 1
-    for (cc in g[c]) if (cc != p) sz += makeTree(cc, c)
+    var e = headE[c]
+    while (e != EMPTY) {
+      val cc = dstn[e]
+      if (cc != p) sz += makeTree(cc, c)
+      e = nextE[e]
+    }
     size[c] = sz
     return sz
   }
 
-  makeTree(R, EMPTY)
+  makeTree(R, ORPHANT)
 
   repeat(Q) { w(size[i()]) }
   O.flush()
