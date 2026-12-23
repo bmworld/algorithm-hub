@@ -2,7 +2,7 @@ package 백준.Gold.no32178
 
 import java.io.BufferedInputStream
 
-const val IBS = 1 shl 22
+const val IBS = 1 shl 23
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -30,54 +30,40 @@ fun i(): Int {
   return s * x
 }
 
-fun abs(x: Long): Long = if (x < 0) -x else x
+fun abs(x: Int): Int = if (x < 0) -x else x
 
 fun main() {
 
   val N = i()
-  val sz = 1 + N
-  val psum = LongArray(sz)
-  val idx = IntArray(sz) { it }
+  val psum = LongArray(1 + N)
+  val idx = IntArray(1 + N) { it }
   repeat(N) { psum[it + 1] = psum[it] + i() }
-  MergeSorter(psum, idx).sort(1, N)
+  MergeSorter(psum, idx).sort()
 
   var l = 0
   var r = 0
-  var D = Long.MAX_VALUE
-  var DX = Int.MAX_VALUE
-  for (i in 1..N) {
-    val x1 = psum[i]
-    val x1pos = idx[i]
-
-    val d = abs(x1)
-    if (d < D) {
-      l = 1
-      r = x1pos
-      D = d
-      DX = x1.toInt()
-      if (D == 0L) break
-    }
-
-    if (i + 1 > N) continue
-    val x2 = psum[i + 1]
-    val d2 = x2 - x1
-    if (d2 < D) {
-      val x2pos = idx[i + 1]
-      D = d2
-      DX = (if (x1pos < x2pos) {
-        l = x1pos + 1
-        r = x2pos
-        d2
+  var D = Int.MAX_VALUE
+  for (i in 0 until N) {
+    val lx = psum[i]
+    val li = idx[i]
+    val rx = psum[i + 1]
+    val d = rx - lx
+    if (d < abs(D)) {
+      val ri = idx[i + 1]
+      D = (if (li < ri) {
+        l = li + 1
+        r = ri
+        d
       } else {
-        l = x2pos + 1
-        r = x1pos
-        -d2
+        l = ri + 1
+        r = li
+        -d
       }).toInt()
-      if (D == 0L) break
+      if (D == 0) break
     }
   }
 
-  println(DX)
+  println(D)
   print("$l $r")
 }
 
