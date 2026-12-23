@@ -2,10 +2,11 @@ package util
 
 
 // ======================================================================
-class QuickSorter {
+class QuickSorter(
+  private val a: IntArray,
+) {
 
   private fun swap(
-    a: IntArray,
     i: Int,
     j: Int,
   ) {
@@ -15,9 +16,8 @@ class QuickSorter {
   }
 
   fun qs3w(
-    a: IntArray,
-    l: Int,
-    r: Int,
+    l: Int = 0,
+    r: Int = a.lastIndex,
   ) {
     if (l >= r) return
 
@@ -29,83 +29,30 @@ class QuickSorter {
     while (pos <= pr) {
       val x = a[pos]
       when {
-        x < piv -> swap(a, pos++, pl++)
-        x > piv -> swap(a, pos, pr--)
+        x < piv -> swap(pos++, pl++)
+        x > piv -> swap(pos, pr--)
         else -> pos++
       }
     }
-    qs3w(a, l, pl - 1)
-    qs3w(a, pr + 1, r)
+    qs3w(l, pl - 1)
+    qs3w(pr + 1, r)
   }
 
   fun qs(
-    a: IntArray,
     l: Int,
     r: Int,
   ) {
     if (l >= r) return
     val p = (l + r) shr 1
     val piv = a[p]
-    swap(a, p, r)
+    swap(p, r)
 
     var m = l
-    for (i in l until r) if (a[i] < piv) swap(a, m++, i)
-    if (piv < a[m]) swap(a, m, r)
+    for (i in l until r) if (a[i] < piv) swap(m++, i)
+    if (piv < a[m]) swap(m, r)
 
-    qs(a, l, m - 1)
-    qs(a, m + 1, r)
-  }
-
-  private fun swap(
-    a: LongArray,
-    i: Int,
-    j: Int,
-  ) {
-    val tmp = a[i]
-    a[i] = a[j]
-    a[j] = tmp
-  }
-
-  fun qs3w(
-    a: LongArray,
-    l: Int,
-    r: Int,
-  ) {
-    if (l >= r) return
-
-    var pos = l
-    var pl = l
-    var pr = r
-    val piv = a[(l + r) shr 1]
-
-    while (pos <= pr) {
-      val x = a[pos]
-      when {
-        x < piv -> swap(a, pos++, pl++)
-        x > piv -> swap(a, pos, pr--)
-        else -> pos++
-      }
-    }
-    qs3w(a, l, pl - 1)
-    qs3w(a, pr + 1, r)
-  }
-
-  fun qs(
-    a: LongArray,
-    l: Int,
-    r: Int,
-  ) {
-    if (l >= r) return
-    val p = (l + r) shr 1
-    val piv = a[p]
-    swap(a, p, r)
-
-    var m = l
-    for (i in l until r) if (a[i] < piv) swap(a, m++, i)
-    if (piv < a[m]) swap(a, m, r)
-
-    qs(a, l, m - 1)
-    qs(a, m + 1, r)
+    qs(l, m - 1)
+    qs(m + 1, r)
   }
 }
 
