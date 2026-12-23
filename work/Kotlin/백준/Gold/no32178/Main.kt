@@ -35,10 +35,11 @@ fun abs(x: Long): Long = if (x < 0) -x else x
 fun main() {
 
   val N = i()
-  val psum = LongArray(1 + N)
-  val idx = IntArray(1 + N) { it }
+  val sz = 1 + N
+  val psum = LongArray(sz)
+  val idx = IntArray(sz) { it }
   repeat(N) { psum[it + 1] = psum[it] + i() }
-  qs3w(psum, idx, 1, N)
+  MergeSorter(psum, idx).sort(1, N)
 
   var l = 0
   var r = 0
@@ -80,54 +81,52 @@ fun main() {
   print("$l $r")
 }
 
-fun swap(
-  a: LongArray,
-  idx: IntArray,
-  i: Int,
-  j: Int,
+class MergeSorter(
+  private val a: LongArray,
+  private val b: IntArray
 ) {
-  val t1 = a[i]
-  a[i] = a[j]
-  a[j] = t1
 
-  val t2 = idx[i]
-  idx[i] = idx[j]
-  idx[j] = t2
-}
+  private val ta = LongArray(a.size)
+  private val tb = IntArray(b.size)
 
-fun qs3w(
-  a: LongArray,
-  idx: IntArray,
-  l: Int,
-  r: Int,
-) {
-  if (l >= r) return
-
-  var pos = l
-  var pl = l
-  var pr = r
-  val piv = a[(l + r) shr 1]
-
-  // TODO :
-  // 시간초과 원인 추정: quickSort > Piv 을 더 잘 설정해야함
-  // ㄴ 추정근거: 최악 N^2 -> 개선 N Log N
-  // ㄴ 가설 1 : Piv = 최빈값 in l .. r
-
-  while (pos <= pr) {
-    val x = a[pos]
-    when {
-      x < piv -> {
-        swap(a, idx, pos++, pl++)
-
-      }
-      x > piv -> swap(a, idx, pos, pr--)
-      else -> pos++
-    }
+  fun sort(l: Int = 0, r: Int = a.lastIndex) {
+    sortRange(l, r)
   }
-  qs3w(a, idx, l, pl - 1)
-  qs3w(a, idx, pr + 1, r)
-}
 
-//      println("[$l~$r] d=$d ($comp)")
-//println("psum = ${psum.copyOfRange(1, N + 1).contentToString()}")
-//println("idx = ${pos.copyOfRange(1, N + 1).contentToString()}")
+  private fun merge(l: Int, r: Int, end: Int) {
+    var li = l
+    var ri = r + 1
+    var ti = 0
+
+    while (li <= r && ri <= end) {
+      if (a[li] <= a[ri]) {
+        tb[ti] = b[li]
+        ta[ti] = a[li++]
+      } else {
+        tb[ti] = b[ri]
+        ta[ti] = a[ri++]
+      }
+      ti++
+    }
+
+    while (li <= r) {
+      tb[ti] = b[li]
+      ta[ti++] = a[li++]
+    }
+    while (ri <= end) {
+      tb[ti] = b[ri]
+      ta[ti++] = a[ri++]
+    }
+
+    System.arraycopy(ta, 0, a, l, ti)
+    System.arraycopy(tb, 0, b, l, ti)
+  }
+
+  private fun sortRange(l: Int, r: Int) {
+    if (l >= r) return
+    val m = (l + r) / 2
+    sortRange(l, m)
+    sortRange(m + 1, r)
+    merge(l, m, r)
+  }
+}
