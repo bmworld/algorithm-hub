@@ -31,39 +31,25 @@ fun main() {
   val A = IntArray(N)
   val B = IntArray(N)
   repeat(N) {
-    val a = i()
-    val b = i()
-    A[it] = a
-    B[it] = b
+    A[it] = i()
+    B[it] = i()
   }
 
   MergeSorter(A, B).sort()
 
-  val lis = IntArray(N)
-  var i = 0
-  repeat(N) { pos ->
-    val b = B[pos]
-    when {
-      i == 0 || b > lis[i - 1] -> lis[i++] = b
-      else -> updateLis(lis, b, i - 1)
+  val dp = IntArray(1 + N)
+  repeat(N) { r ->
+    val a = A[r]
+    var best = 0
+    repeat(N) { c ->
+      val b = B[c]
+      val prv = dp[c + 1]
+      dp[c + 1] = if (a == b) best + 1 else maxOf(dp[c], prv)
+      best = prv
     }
   }
 
-  print(N - i)
-}
-
-private fun updateLis(lis: IntArray, x: Int, e: Int): Int {
-  var l = 0
-  var r = e
-  while (l < r) {
-    val m = (l + r) ushr 1
-    when {
-      x > lis[m] -> l = m + 1
-      else -> r = m
-    }
-  }
-  lis[l] = x
-  return l
+  print(N - dp[N])
 }
 
 class MergeSorter(private val a: IntArray, private val b: IntArray) {
