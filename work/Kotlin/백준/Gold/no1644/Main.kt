@@ -12,7 +12,7 @@ fun main() {
     for (d in x * x..N step x) it[d] = false
     x++
     while (x <= N / x) {
-      for (d in x * x..N step x) it[d] = false
+      if (it[x]) for (d in x * x..N step x) it[d] = false
       x += 2
     }
   }
