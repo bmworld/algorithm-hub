@@ -17,23 +17,21 @@ fun main() {
     }
   }
 
-  val primes = IntArray(minOf(N, MAX_PRIME_CNT_UNTIL_MAX_N + 1))
-  var pCnt = 0
-  if (N >= 2) primes[pCnt++] = 2
-  for (d in 3..N step 2) if (isPrime[d]) primes[pCnt++] = d
-
   var ans = 0
+  val primes = IntArray(minOf(N, MAX_PRIME_CNT_UNTIL_MAX_N + 1))
+
   var l = 0
   var r = 0
+  primes[r++] = 2
   var acc = 2
-  while (l <= r && r < pCnt) when {
-    acc == N -> {
-      ans++
-      acc -= primes[l++]
-      acc += primes[++r]
-    }
-    acc > N -> acc -= primes[l++]
-    else -> acc += primes[++r]
+  if (N == 2) ans++
+
+  for (d in 3..N step 2) if (isPrime[d]) {
+    primes[r++] = d
+    acc += d
+    if (acc < N) continue
+    while (acc > N) acc -= primes[l++]
+    if (acc == N) ans++
   }
 
   print("$ans")
