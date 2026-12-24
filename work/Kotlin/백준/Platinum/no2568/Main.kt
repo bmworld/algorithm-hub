@@ -43,26 +43,25 @@ fun w(n: Int) {
 }
 
 const val EMPTY = -1
+const val KEPT = -2
 const val MAX_X = 500_000
 fun main() {
   val N = i()
-
-  val mappedA = IntArray(1 + MAX_X)
   val A = IntArray(N)
   val B = IntArray(N)
   repeat(N) {
     val a = i()
     val b = i()
-    A[it] = a.also { mappedA[b] = it }
+    A[it] = a
     B[it] = b
   }
 
   MergeSorter(A, B).sort()
 
-  val head = IntArray(1 + MAX_X) { EMPTY }
-  val next = IntArray(1 + MAX_X) { EMPTY }
   val lis = IntArray(N)
   var i = 0
+  val head = IntArray(N) { EMPTY }
+  val next = IntArray(1 + MAX_X) { EMPTY }
 
   fun setP(pos: Int, b: Int) {
     val h = head[pos]
@@ -83,7 +82,6 @@ fun main() {
 
   w(N - i)
 
-  val tracer = A.copyOf()
   var prv = MAX_X + 1
   while (i-- > 0) {
     var b = head[i]
@@ -92,30 +90,12 @@ fun main() {
       if (nb == EMPTY || nb >= prv) break
       b = nb
     }
-
-    remove(tracer, A, mappedA[b])
+    next[b] = KEPT
     prv = b
   }
 
-  repeat(N) { w(tracer[it]) }
+  repeat(N) { if (next[B[it]] != KEPT) w(A[it]) }
   O.flush()
-}
-
-private fun remove(tracer: IntArray, arr: IntArray, x: Int) {
-  var l = 0
-  var r = arr.lastIndex
-  while (l <= r) {
-    val m = (l + r) ushr 1
-    val mx = arr[m]
-    when {
-      mx < x -> l = m + 1
-      mx > x -> r = m - 1
-      else -> {
-        tracer[m] = EMPTY
-        return
-      }
-    }
-  }
 }
 
 private fun updateLis(lis: IntArray, x: Int, e: Int, nxt: IntArray): Int {
@@ -177,9 +157,3 @@ class MergeSorter(private val a: IntArray, private val b: IntArray) {
     merge(l, m, r)
   }
 }
-
-//println("lis = ${lis.contentToString()}")
-//println("A = ${A.contentToString()}")
-//println("B = ${B.contentToString()}")
-//println("head = ${head.copyOf(11).contentToString()}")
-//println("next = ${next.copyOf(11).contentToString()}")
