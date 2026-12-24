@@ -30,18 +30,13 @@ fun i(): Int {
 }
 
 const val WS = 10
-val WB = ByteArray(WS + 1) { 10 }
-fun w(
-  x: Int
-) {
-  var v = if (x >= 0) -x else {
-    O.write(45)
-    x
-  }
+val WB = ByteArray(WS)
+fun w(n: Int) {
+  var x = if (n < 0) n else -n
   var pos = WS - 1
   do {
-    WB[pos--] = (v % 10 + 48).toByte()
-    v /= 10
-  } while (v < 0)
+    WB[pos--] = (48 - x % 10).toByte()
+    x /= 10
+  } while (x < 0)
   O.write(WB, ++pos, WS - pos + 1)
 }
