@@ -41,7 +41,6 @@ fun w(n: Int) {
   O.write(WB, ++pos, WS - pos + 1)
 }
 
-const val KEPT = -2
 const val EMPTY = -1
 fun main() {
   val N = i()
@@ -56,7 +55,7 @@ fun main() {
 
   MergeSorter(A, B).sort()
 
-  val tracer = IntArray(N)
+  val tracer = IntArray(N) { EMPTY }
   fun mark(pos: Int, lisPos: Int) {
     tracer[pos] = lisPos
   }
@@ -74,17 +73,18 @@ fun main() {
     }
   }
 
-  w(N - i)
+  val rmn = N - i
+  w(rmn)
 
   var lisPos = i - 1
+  val cnds = IntArray(rmn)
+  var ci = rmn
 
   for (pos in N - 1 downTo 0)
-    if (pos == 0 || tracer[pos] == lisPos && tracer[pos] >= tracer[pos - 1]) {
-      tracer[pos] = KEPT
-      if (--lisPos == 0) break
-    }
+    if (tracer[pos] == lisPos) lisPos--
+    else cnds[--ci] = A[pos]
 
-  repeat(N) { if (tracer[it] != KEPT) w(A[it]) }
+  repeat(rmn) { w(cnds[it]) }
 
   O.flush()
 }
