@@ -30,71 +30,74 @@ fun main() {
   val N = i()
   val A = IntArray(N)
   val B = IntArray(N)
-  var maxB = 0
   repeat(N) {
-    A[it] = i()
-    B[it] = i().also { if (it > maxB) maxB = it }
+    val a = i()
+    val b = i()
+    A[it] = a
+    B[it] = b
   }
 
-  MergeSorter(A, B).sort()
+  QuickSorter(A, B).qs()
 
-  val dp = IntArray(1 + maxB)
-  repeat(N) { i ->
-    val b = B[i]
-    var best = 0
-    repeat(maxB) { j ->
-      val x = j + 1
-      val prv = dp[x]
-      dp[x] = if (b == x) best + 1 else maxOf(dp[x - 1], prv)
-      best = prv
+  val lis = IntArray(N)
+  var i = 0
+  repeat(N) { pos ->
+    val b = B[pos]
+    when {
+      i == 0 || b > lis[i - 1] -> lis[i++] = b
+      else -> updateLis(lis, b, i - 1)
     }
   }
 
-  print(N - dp[maxB])
+  print(N - i)
 }
 
-class MergeSorter(private val a: IntArray, private val b: IntArray) {
+private fun updateLis(lis: IntArray, x: Int, e: Int): Int {
+  var l = 0
+  var r = e
+  while (l < r) {
+    val m = (l + r) ushr 1
+    when {
+      x > lis[m] -> l = m + 1
+      else -> r = m
+    }
+  }
+  lis[l] = x
+  return l
+}
 
-  private val t = IntArray(a.size)
-  private val t2 = IntArray(b.size)
+class QuickSorter(
+  private val a: IntArray,
+  private val b: IntArray,
+) {
 
-  fun sort(l: Int = 0, r: Int = a.lastIndex) {
-    sortRange(l, r)
+  private fun swap(
+    i: Int,
+    j: Int,
+  ) {
+    val tmp = a[i]
+    a[i] = a[j]
+    a[j] = tmp
+
+    val t2 = b[i]
+    b[i] = b[j]
+    b[j] = t2
   }
 
-  private fun merge(l: Int, r: Int, end: Int) {
-    var li = l
-    var ri = r + 1
-    var ti = 0
-
-    while (li <= r && ri <= end) {
-      if (a[li] <= a[ri]) {
-        t2[ti] = b[li]
-        t[ti++] = a[li++]
-      } else {
-        t2[ti] = b[ri]
-        t[ti++] = a[ri++]
-      }
-    }
-
-    while (li <= r) {
-      t2[ti] = b[li]
-      t[ti++] = a[li++]
-    }
-    while (ri <= end) {
-      t2[ti] = b[ri]
-      t[ti++] = a[ri++]
-    }
-
-    System.arraycopy(t, 0, a, l, ti)
-    System.arraycopy(t2, 0, b, l, ti)
-  }
-
-  private fun sortRange(l: Int, r: Int) {
+  fun qs(
+    l: Int = 0,
+    r: Int = a.lastIndex,
+  ) {
     if (l >= r) return
-    val m = (l + r) / 2
-    sortRange(l, m)
-    sortRange(m + 1, r)
-    merge(l, m, r)
+    val p = (l + r) shr 1
+    val piv = a[p]
+    swap(p, r)
+
+    var m = l
+    for (i in l until r) if (a[i] < piv) swap(m++, i)
+    if (piv < a[m]) swap(m, r)
+
+    qs(l, m - 1)
+    qs(m + 1, r)
   }
 }

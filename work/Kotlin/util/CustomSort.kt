@@ -39,8 +39,8 @@ class QuickSorter(
   }
 
   fun qs(
-    l: Int,
-    r: Int,
+    l: Int = 0,
+    r: Int = a.lastIndex,
   ) {
     if (l >= r) return
     val p = (l + r) shr 1
