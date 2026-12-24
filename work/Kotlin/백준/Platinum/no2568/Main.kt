@@ -32,7 +32,6 @@ fun i(): Int {
 const val WS = 10
 val WB = ByteArray(WS + 1) { 10 }
 fun w(n: Int) {
-  if (n == EMPTY) return
   var x = if (n < 0) n else -n
   var pos = WS - 1
   do {
