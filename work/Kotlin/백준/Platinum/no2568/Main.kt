@@ -41,9 +41,8 @@ fun w(n: Int) {
   O.write(WB, ++pos, WS - pos + 1)
 }
 
-const val EMPTY = -1
 const val KEPT = -2
-const val MAX_X = 500_000
+const val EMPTY = -1
 fun main() {
   val N = i()
   val A = IntArray(N)
@@ -57,47 +56,40 @@ fun main() {
 
   MergeSorter(A, B).sort()
 
-  val lis = IntArray(N)
-  var i = 0
-  val head = IntArray(N) { EMPTY }
-  val next = IntArray(1 + MAX_X) { EMPTY }
-
-  fun setP(pos: Int, b: Int) {
-    val h = head[pos]
-    head[pos] = b
-    if (h != EMPTY) next[b] = h
+  val tracer = IntArray(N)
+  fun mark(pos: Int, lisPos: Int) {
+    tracer[pos] = lisPos
   }
 
-  repeat(N) {
-    val b = B[it]
+  val lis = IntArray(N)
+  var i = 0
+  repeat(N) { pos ->
+    val b = B[pos]
     when {
       i == 0 || b > lis[i - 1] -> {
-        setP(i, b)
+        mark(pos, i)
         lis[i++] = b
       }
-      else -> updateLis(lis, b, i - 1, next).also { setP(it, b) }
+      else -> updateLis(lis, b, i - 1).also { mark(pos, it) }
     }
   }
 
   w(N - i)
 
-  var prv = MAX_X + 1
-  while (i-- > 0) {
-    var b = head[i]
-    while (true) {
-      val nb = next[b]
-      if (nb == EMPTY || nb >= prv) break
-      b = nb
-    }
-    next[b] = KEPT
-    prv = b
-  }
+  var lisPos = i - 1
 
-  repeat(N) { if (next[B[it]] != KEPT) w(A[it]) }
+  for (pos in N - 1 downTo 0)
+    if (pos == 0 || tracer[pos] == lisPos && tracer[pos] >= tracer[pos - 1]) {
+      tracer[pos] = KEPT
+      if (--lisPos == 0) break
+    }
+
+  repeat(N) { if (tracer[it] != KEPT) w(A[it]) }
+
   O.flush()
 }
 
-private fun updateLis(lis: IntArray, x: Int, e: Int, nxt: IntArray): Int {
+private fun updateLis(lis: IntArray, x: Int, e: Int): Int {
   var l = 0
   var r = e
   while (l < r) {
