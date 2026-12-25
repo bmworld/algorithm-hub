@@ -26,25 +26,23 @@ fun i(): Int {
   return x
 }
 
+const val EMPTY = 0
 const val MAX_X = 500
 fun main() {
   val N = i()
-  val A = BooleanArray(1 + MAX_X)
-  val B = IntArray(1 + MAX_X)
+  val A = IntArray(1 + MAX_X)
 
   var maxA = 0
   var maxB = 0
   repeat(N) {
     val a = i().also { if (it > maxA) maxA = it }
-    A[a] = true
-    B[a] = i().also { if (it > maxB) maxB = it }
+    A[a] = i().also { if (it > maxB) maxB = it }
   }
 
   val dp = IntArray(1 + MAX_X)
   repeat(maxA) {
-    val a = it + 1
-    if (!A[a]) return@repeat
-    val b = B[a]
+    val b = A[it + 1]
+    if (b == EMPTY) return@repeat
     var best = 0
     repeat(maxB) { j ->
       val x = j + 1
