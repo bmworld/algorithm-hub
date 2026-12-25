@@ -2,7 +2,7 @@ package 백준.Gold.no2565
 
 import java.io.BufferedInputStream
 
-const val IBS = 1 shl 10
+const val IBS = 1 shl 12
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -26,78 +26,32 @@ fun i(): Int {
   return x
 }
 
+const val MAX_X = 500
 fun main() {
   val N = i()
-  val A = IntArray(N)
-  val B = IntArray(N)
+  val A = BooleanArray(1 + MAX_X)
+  val B = IntArray(1 + MAX_X)
+
+  var maxA = 0
+  var maxB = 0
   repeat(N) {
-    val a = i()
-    val b = i()
-    A[it] = a
-    B[it] = b
+    val a = i().also { if (it > maxA) maxA = it }
+    A[a] = true
+    B[a] = i().also { if (it > maxB) maxB = it }
   }
 
-  QuickSorter(A, B).qs()
-
-  val lis = IntArray(N)
-  var i = 0
-  repeat(N) { pos ->
-    val b = B[pos]
-    when {
-      i == 0 || b > lis[i - 1] -> lis[i++] = b
-      else -> updateLis(lis, b, i - 1)
+  val dp = IntArray(1 + MAX_X)
+  repeat(maxA) {
+    val a = it + 1
+    if (!A[a]) return@repeat
+    val b = B[a]
+    var best = 0
+    repeat(maxB) { j ->
+      val x = j + 1
+      val prv = dp[x]
+      dp[x] = if (b == x) best + 1 else maxOf(dp[x - 1], prv)
+      best = prv
     }
   }
-
-  print(N - i)
-}
-
-private fun updateLis(lis: IntArray, x: Int, e: Int): Int {
-  var l = 0
-  var r = e
-  while (l < r) {
-    val m = (l + r) ushr 1
-    when {
-      x > lis[m] -> l = m + 1
-      else -> r = m
-    }
-  }
-  lis[l] = x
-  return l
-}
-
-class QuickSorter(
-  private val a: IntArray,
-  private val b: IntArray,
-) {
-
-  private fun swap(
-    i: Int,
-    j: Int,
-  ) {
-    val tmp = a[i]
-    a[i] = a[j]
-    a[j] = tmp
-
-    val t2 = b[i]
-    b[i] = b[j]
-    b[j] = t2
-  }
-
-  fun qs(
-    l: Int = 0,
-    r: Int = a.lastIndex,
-  ) {
-    if (l >= r) return
-    val p = (l + r) shr 1
-    val piv = a[p]
-    swap(p, r)
-
-    var m = l
-    for (i in l until r) if (a[i] < piv) swap(m++, i)
-    if (piv < a[m]) swap(m, r)
-
-    qs(l, m - 1)
-    qs(m + 1, r)
-  }
+  print(N - dp[maxB])
 }
