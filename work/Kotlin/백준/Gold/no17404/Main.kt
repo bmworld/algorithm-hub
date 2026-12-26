@@ -31,41 +31,65 @@ const val G = 1
 const val B = 2
 const val RGB = 3
 const val INF = 1_000_000 + 1
-fun pos(head: Int, tail: Int) = head * RGB + tail
 fun main() {
   val N = i()
-  val loc = IntArray(RGB * RGB) { INF }
-  loc[pos(R, R)] = i()
-  loc[pos(G, G)] = i()
-  loc[pos(B, B)] = i()
+  val a = IntArray(N * RGB) { i() }
+  val dp = IntArray(RGB)
 
-  repeat(N - 2) {
-    val r = i()
-    val g = i()
-    val b = i()
-    repeat(RGB) { head ->
-      val rr = loc[pos(head, R)]
-      val gg = loc[pos(head, G)]
-      val bb = loc[pos(head, B)]
-      loc[pos(head, R)] = minOf(gg, bb) + r
-      loc[pos(head, G)] = minOf(rr, bb) + g
-      loc[pos(head, B)] = minOf(rr, gg) + b
+  var ans = INF
+  fun paint(head: Int) {
+    val r = if (head == R) a[R] else INF
+    val g = if (head == G) a[G] else INF
+    val b = if (head == B) a[B] else INF
+    dp[R] = if (head == R) INF else minOf(g, b) + a[RGB + R]
+    dp[G] = if (head == G) INF else minOf(r, b) + a[RGB + G]
+    dp[B] = if (head == B) INF else minOf(r, g) + a[RGB + B]
+
+    repeat(N - 3) {
+      val pos = (it + 2) * RGB
+      val rr = dp[R]
+      val gg = dp[G]
+      val bb = dp[B]
+      dp[R] = minOf(gg, bb) + a[pos + R]
+      dp[G] = minOf(rr, bb) + a[pos + G]
+      dp[B] = minOf(rr, gg) + a[pos + B]
     }
+
+    val pos = (N - 1) * RGB
+    val rr = dp[R]
+    val gg = dp[G]
+    val bb = dp[B]
+    dp[R] = if (head == R) INF else minOf(gg, bb) + a[pos + R]
+    dp[G] = if (head == G) INF else minOf(rr, bb) + a[pos + G]
+    dp[B] = if (head == B) INF else minOf(rr, gg) + a[pos + B]
+
+    ans = minOf(ans, dp.min())
   }
 
-  run {
-    val r = i()
-    val g = i()
-    val b = i()
-    repeat(RGB) { head ->
-      val rr = loc[pos(head, R)]
-      val gg = loc[pos(head, G)]
-      val bb = loc[pos(head, B)]
-      loc[pos(head, R)] = if (head == R) INF else minOf(gg, bb) + r
-      loc[pos(head, G)] = if (head == G) INF else minOf(rr, bb) + g
-      loc[pos(head, B)] = if (head == B) INF else minOf(rr, gg) + b
-    }
-  }
+  paint(R)
+  paint(G)
+  paint(B)
 
-  print(loc.min())
+  print(ans)
 }
+
+/**
+[I]
+5
+12 13 26
+6 11 10
+17 16 15
+9 9 7
+14 4 7
+[O]
+49
+ */
+
+fun printRGB(head: Int, dp: IntArray) {
+  println(when (head) {
+    R -> "[R]"
+    G -> "[G]"
+    else -> "[B]"
+  } + " ${dp.contentToString()}")
+}
+//      println("${printRGB(head)} ${dp.contentToString()}")
