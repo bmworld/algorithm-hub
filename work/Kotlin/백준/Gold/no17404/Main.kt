@@ -26,43 +26,63 @@ fun i(): Int {
   return x
 }
 
-const val RR = 0
-const val RG = 1
-const val RB = 2
-const val GR = 3
-const val GG = 4
-const val GB = 5
-const val BR = 6
-const val BG = 7
-const val BB = 8
-const val TYPES = 9
+const val R = 0
+const val G = 1
+const val B = 2
+const val RGB = 3
 fun main() {
-  val dp = IntArray(TYPES)
-  repeat(i()) {
+  val N = i()
+  val dp = IntArray((N + 2) * RGB)
+  val prv = IntArray(RGB)
+  fun pos(i: Int, rgb: Int) = i * RGB + rgb
+
+  repeat(N - 1) {
+    val i = it + 2
+
     val r = i()
     val g = i()
     val b = i()
 
-    val rr = dp[RR]
-    val rg = dp[RG]
-    val rb = dp[RB]
-    val gr = dp[GR]
-    val gg = dp[GG]
-    val gb = dp[GB]
-    val br = dp[BR]
-    val bg = dp[BG]
-    val bb = dp[BB]
+    val rr = dp[pos(i - 2, R)]
+    val gg = dp[pos(i - 2, G)]
+    val bb = dp[pos(i - 2, B)]
 
-    dp[RR] = minOf(rg, rb) + r
-    dp[RG] = minOf(rr, rb) + g
-    dp[RB] = minOf(rr, rg) + b
-    dp[GR] = minOf(gg, gb) + r
-    dp[GG] = minOf(gr, gb) + g
-    dp[GB] = minOf(gr, gg) + b
-    dp[BR] = minOf(bg, bb) + r
-    dp[BG] = minOf(br, bb) + g
-    dp[BB] = minOf(br, bg) + b
+    val pr = prv[R]
+    val pg = prv[G]
+    val pb = prv[B]
+
+    dp[pos(i, R)] = minOf(rr + pg, rr + pb, gg + pb, bb + pg) + r
+    dp[pos(i, G)] = minOf(gg + pr, gg + pb, rr + pb, bb + pr) + g
+    dp[pos(i, B)] = minOf(bb + pr, bb + pg, rr + pg, gg + pr) + b
+
+    prv[R] = r
+    prv[G] = g
+    prv[B] = b
   }
 
-  print(dp.min())
+  print(run {
+    val rr = dp[pos(N, R)]
+    val gg = dp[pos(N, G)]
+    val bb = dp[pos(N, B)]
+
+    val endR = minOf(gg, bb) + i()
+    val endG = minOf(rr, bb) + i()
+    val endB = minOf(rr, gg) + i()
+    minOf(endR, endG, endB)
+  })
 }
+
+/**
+[I]
+3
+21 20 13
+9 1 10
+13 19 11
+[O]
+27
+ 
+ */
+//
+//println("------")
+//println("dp[${i - 2}] = ${rr}, $gg, $bb")
+//println("dp[$i] = ${dp[pos(i, R)]}, ${dp[pos(i, G)]}, ${dp[pos(i, B)]}")
