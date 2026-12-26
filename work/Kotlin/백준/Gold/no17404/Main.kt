@@ -43,17 +43,17 @@ fun main() {
     val g = i()
     val b = i()
 
-    val rr = dp[pos(i - 2, R)]
-    val gg = dp[pos(i - 2, G)]
-    val bb = dp[pos(i - 2, B)]
+    val rrr = dp[pos(i - 2, R)]
+    val ggg = dp[pos(i - 2, G)]
+    val bbb = dp[pos(i - 2, B)]
 
-    val pr = prv[R]
-    val pg = prv[G]
-    val pb = prv[B]
+    val rr = prv[R]
+    val gg = prv[G]
+    val bb = prv[B]
 
-    dp[pos(i, R)] = minOf(rr + pg, rr + pb, gg + pb, bb + pg) + r
-    dp[pos(i, G)] = minOf(gg + pr, gg + pb, rr + pb, bb + pr) + g
-    dp[pos(i, B)] = minOf(bb + pr, bb + pg, rr + pg, gg + pr) + b
+    dp[pos(i, R)] = minOf(rrr + gg, rrr + bb, ggg + bb, bbb + gg) + r
+    dp[pos(i, G)] = minOf(ggg + rr, ggg + bb, rrr + bb, bbb + rr) + g
+    dp[pos(i, B)] = minOf(bbb + rr, bbb + gg, rrr + gg, ggg + rr) + b
 
     prv[R] = r
     prv[G] = g
@@ -61,28 +61,31 @@ fun main() {
   }
 
   print(run {
-    val rr = dp[pos(N, R)]
-    val gg = dp[pos(N, G)]
-    val bb = dp[pos(N, B)]
+    val r = i()
+    val g = i()
+    val b = i()
 
-    val endR = minOf(gg, bb) + i()
-    val endG = minOf(rr, bb) + i()
-    val endB = minOf(rr, gg) + i()
-    minOf(endR, endG, endB)
+    val rrr = dp[pos(N - 1, R)]
+    val ggg = dp[pos(N - 1, G)]
+    val bbb = dp[pos(N - 1, B)]
+
+    val rr = prv[R]
+    val gg = prv[G]
+    val bb = prv[B]
+
+    minOf(ggg + bb + r, bbb + gg + r, rrr + bb + g, bbb + rr + g, rrr + gg + b, ggg + rr + b)
   })
 }
 
 /**
 [I]
-3
-21 20 13
-9 1 10
-13 19 11
+5
+12 13 26
+6 11 10
+17 16 15
+9 9 7
+14 4 7
 [O]
-27
- 
+49
+
  */
-//
-//println("------")
-//println("dp[${i - 2}] = ${rr}, $gg, $bb")
-//println("dp[$i] = ${dp[pos(i, R)]}, ${dp[pos(i, G)]}, ${dp[pos(i, B)]}")
