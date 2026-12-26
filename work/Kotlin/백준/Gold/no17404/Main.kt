@@ -36,37 +36,22 @@ const val BR = 6
 const val BG = 7
 const val BB = 8
 const val TYPES = 9
-const val INF = 1_000_000 + 1
 fun main() {
-  val N = i()
   val dp = IntArray(TYPES)
-  val r = i()
-  val g = i()
-  val b = i()
-  val r2 = i()
-  val g2 = i()
-  val b2 = i()
-  dp[RG] = r + g2
-  dp[RB] = r + b2
-  dp[GB] = g + b2
-  dp[GR] = g + r2
-  dp[BR] = b + r2
-  dp[BG] = b + g2
-
-  repeat(N - 3) {
+  repeat(i()) {
     val r = i()
     val g = i()
     val b = i()
 
-    val rr = if (dp[RR] == 0) INF else dp[RR]
+    val rr = dp[RR]
     val rg = dp[RG]
     val rb = dp[RB]
     val gr = dp[GR]
-    val gg = if (dp[GG] == 0) INF else dp[GG]
+    val gg = dp[GG]
     val gb = dp[GB]
     val br = dp[BR]
     val bg = dp[BG]
-    val bb = if (dp[BB] == 0) INF else dp[BB]
+    val bb = dp[BB]
 
     dp[RR] = minOf(rg, rb) + r
     dp[RG] = minOf(rr, rb) + g
@@ -79,26 +64,5 @@ fun main() {
     dp[BB] = minOf(br, bg) + b
   }
 
-  val ans = run {
-    val r = i()
-    val g = i()
-    val b = i()
-    val rr = if (dp[RR] == 0) INF else dp[RR]
-    val rg = dp[RG]
-    val rb = dp[RB]
-    val gr = dp[GR]
-    val gg = if (dp[GG] == 0) INF else dp[GG]
-    val gb = dp[GB]
-    val br = dp[BR]
-    val bg = dp[BG]
-    val bb = if (dp[BB] == 0) INF else dp[BB]
-
-    val endR = minOf(gg, bg, gb, bb) + r
-    val endG = minOf(rr, br, rb, bb) + g
-    val endB = minOf(rr, gr, rg, gg) + b
-
-    minOf(endR, endG, endB)
-  }
-
-  print(ans)
+  print(dp.min())
 }
