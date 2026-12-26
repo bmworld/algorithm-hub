@@ -2,7 +2,7 @@ package 백준.Gold.no17404
 
 import java.io.BufferedInputStream
 
-const val IBS = 1 shl 14
+const val IBS = 1 shl 15
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -58,25 +58,25 @@ fun main() {
     val g = i()
     val b = i()
 
-    val rr = dp[RR]
+    val rr = if (dp[RR] == 0) INF else dp[RR]
     val rg = dp[RG]
     val rb = dp[RB]
     val gr = dp[GR]
-    val gg = dp[GG]
+    val gg = if (dp[GG] == 0) INF else dp[GG]
     val gb = dp[GB]
     val br = dp[BR]
     val bg = dp[BG]
-    val bb = dp[BB]
+    val bb = if (dp[BB] == 0) INF else dp[BB]
 
-    dp[RR] = minOf(rg + r, rb + r)
-    dp[RG] = minOf(rr + g, rb + g)
-    dp[RB] = minOf(rr + b, rg + b)
-    dp[GR] = minOf(gg + r, gb + r)
-    dp[GG] = minOf(gr + g, gb + g)
-    dp[GB] = minOf(gr + b, gg + b)
-    dp[BR] = minOf(bg + r, bb + r)
-    dp[BG] = minOf(br + g, bb + g)
-    dp[BB] = minOf(br + b, bg + b)
+    dp[RR] = minOf(rg, rb) + r
+    dp[RG] = minOf(rr, rb) + g
+    dp[RB] = minOf(rr, rg) + b
+    dp[GR] = minOf(gg, gb) + r
+    dp[GG] = minOf(gr, gb) + g
+    dp[GB] = minOf(gr, gg) + b
+    dp[BR] = minOf(bg, bb) + r
+    dp[BG] = minOf(br, bb) + g
+    dp[BB] = minOf(br, bg) + b
   }
 
   val ans = run {
@@ -93,13 +93,12 @@ fun main() {
     val bg = dp[BG]
     val bb = if (dp[BB] == 0) INF else dp[BB]
 
-    val nr = minOf(gg, bg, gb, bb) + r
-    val ng = minOf(rr, br, rb, bb) + g
-    val nb = minOf(rr, gr, rg, gg) + b
+    val endR = minOf(gg, bg, gb, bb) + r
+    val endG = minOf(rr, br, rb, bb) + g
+    val endB = minOf(rr, gr, rg, gg) + b
 
-    minOf(nr, ng, nb)
+    minOf(endR, endG, endB)
   }
-
 
   print(ans)
 }
