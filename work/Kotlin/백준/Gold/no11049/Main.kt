@@ -26,102 +26,36 @@ fun i(): Int {
   return x
 }
 
-const val SEP = 1_000
-const val MAX_X = 500
 fun main() {
   val N = i()
-  val h = MaxHeap(N)
-  val mtrx = IntArray(N)
-  val ch = BooleanArray(MAX_X + 1)
-  fun pushUniqX(x: Int) {
-    if (!ch[x]) {
-      ch[x] = true
-      h.push(x)
-    }
-  }
-
-  val l1 = i()
-  val r1 = i()
-  mtrx[0] = l1 * SEP + r1
-  pushUniqX(r1)
-
-  repeat(N - 2) {
-    val l = i()
-    val r = i()
-    mtrx[it + 1] = l * SEP + r
-    pushUniqX(l)
-    pushUniqX(r)
-  }
-
-  if (N > 1) {
-    val ln = i()
-    val rn = i()
-    mtrx[N - 1] = ln * SEP + rn
-    pushUniqX(ln)
-  }
+  var rmn = 1 + N
+  val a = IntArray(rmn)
+  a[0] = i()
+  a[1] = i()
+  repeat(N - 1) { i -> i(); a[i + 2] = i() }
 
   var ans = 0
-  var cnds = N
-  while (cnds > 1) {
-    val X = h.pop()
-    var ni = 0
-    for (i in 1 until cnds) {
-      val rght = mtrx[i]
-      val rl = rght / SEP
-      if (rl == X) {
-        val left = mtrx[ni]
-        val ll = left / SEP
-        val lr = left % SEP
-        val rr = rght % SEP
-        ans += ll * lr * rr
-        mtrx[ni] = ll * SEP + rr
-      } else mtrx[++ni] = rght
+  while (rmn > 2) {
+    var best = Int.MAX_VALUE
+    var t = 1
+    var l = a[0]
+    var m = a[t]
+    repeat(rmn - 2) {
+      val i = it + 2
+      val r = a[i]
+      val x = l * m * r
+      if (x < best) {
+        best = x
+        t = i - 1
+      }
+      l = m
+      m = r
     }
 
-    cnds = ni + 1
+    System.arraycopy(a, t + 1, a, t, rmn - (t + 1))
+    ans += best
+    rmn--
   }
 
   print(ans)
-}
-
-class MaxHeap(size: Int) {
-
-  val heap = IntArray(size + 1)
-  val root = 1
-  var len = 0
-
-  fun isNotEmpty() = len > 0
-
-  fun push(v: Int) {
-    var ci = ++len
-    heap[len] = v
-    while (ci > root) {
-      val pi = ci shr 1
-      val p = heap[pi]
-      val c = heap[ci]
-      if (p < c) {
-        heap[pi] = c
-        heap[ci] = p
-        ci = pi
-      } else break
-    }
-  }
-
-  fun pop(): Int {
-    if (len == 0) return 0
-    val v = heap[root]
-    val x = heap[len--]
-    var pi = root
-    var ci = root shl 1
-    while (ci <= len) {
-      val ri = ci + 1
-      if (ri <= len && heap[ri] > heap[ci]) ci++
-      if (heap[ci] <= x) break
-      heap[pi] = heap[ci]
-      pi = ci
-      ci = pi shl 1
-    }
-    heap[pi] = x
-    return v
-  }
 }
