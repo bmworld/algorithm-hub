@@ -38,5 +38,5 @@ fun w(n: Int) {
     WB[pos--] = (48 - x % 10).toByte()
     x /= 10
   } while (x < 0)
-  O.write(WB, ++pos, WS - pos + 1)
+  O.write(WB, ++pos, WS - pos)
 }
