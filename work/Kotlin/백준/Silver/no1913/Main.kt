@@ -4,7 +4,7 @@ import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
 const val IBS = 1 shl 4
-const val OBS = 1 shl 21
+const val OBS = 1 shl 24
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
@@ -51,12 +51,6 @@ fun main() {
 
   var rr = 0
   var cc = 0
-  fun ch(x: Int, r: Int, c: Int) {
-    if (X == x) {
-      rr = r + 1
-      cc = c + 1
-    }
-  }
 
   var sz = N
   while (sz > 0) {
@@ -64,37 +58,57 @@ fun main() {
     val r = (N - sz) / 2
     val c = r
 
-    ch(x, r, c)
-    a[pos(r, c)] = x--
+    a[pos(r, c)] = (x--).also {
+      if (X == it) {
+        rr = r
+        cc = c
+      }
+    }
     repeat(sz - 2) {
       val nr = r + it + 1
       val nc = c
-      ch(x, nr, nc)
-      a[pos(nr, nc)] = x--
+      a[pos(nr, nc)] = (x--).also {
+        if (X == it) {
+          rr = nr
+          cc = nc
+        }
+      }
     }
     repeat(sz - 1) {
       val nr = r + sz - 1
       val nc = c + it
-      ch(x, nr, nc)
-      a[pos(nr, nc)] = x--
+      a[pos(nr, nc)] = (x--).also {
+        if (X == it) {
+          rr = nr
+          cc = nc
+        }
+      }
     }
     repeat(sz - 1) {
       val nr = r + sz - 1 - it
       val nc = c + sz - 1
-      ch(x, nr, nc)
-      a[pos(nr, nc)] = x--
+      a[pos(nr, nc)] = (x--).also {
+        if (X == it) {
+          rr = nr
+          cc = nc
+        }
+      }
     }
     repeat(sz - 1) {
       val nr = r
       val nc = c + sz - 1 - it
-      ch(x, nr, nc)
-      a[pos(nr, nc)] = x--
+      a[pos(nr, nc)] = (x--).also {
+        if (X == it) {
+          rr = nr
+          cc = nc
+        }
+      }
     }
     sz -= 2
   }
 
   repeat(N) { r -> repeat(N) { c -> w(a[r * N + c], c == N - 1) } }
-  w(rr, false)
-  w(cc, false)
+  w(rr + 1, false)
+  w(cc + 1, false)
   O.flush()
 }
