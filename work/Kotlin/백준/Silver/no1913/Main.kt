@@ -63,7 +63,8 @@ fun main() {
     var x = sz * sz
     val r = (N - sz) / 2
     val c = r
-    
+
+    ch(x, r, c)
     a[pos(r, c)] = x--
     repeat(sz - 2) {
       val nr = r + it + 1
@@ -97,5 +98,3 @@ fun main() {
   w(cc, false)
   O.flush()
 }
-
-//    println("[$r, $c] $x")
