@@ -30,10 +30,8 @@ fun i(): Int {
 }
 
 const val WS = 10
-val WB = ByteArray(WS + 1)
-fun w(n: Int, nl: Boolean) {
-  WB[WS] = if (nl) 10 else 32
-
+val WB = ByteArray(WS + 1) { 32 }
+fun w(n: Int) {
   var x = if (n < 0) n else -n
   var pos = WS - 1
   do {
@@ -47,68 +45,35 @@ fun main() {
   val N = i()
   val X = i()
   val a = IntArray(N * N)
-  fun pos(r: Int, c: Int): Int = r * N + c
-
-  var rr = 0
-  var cc = 0
 
   var sz = N
   while (sz > 0) {
     var x = sz * sz
     val r = (N - sz) / 2
     val c = r
-
-    a[pos(r, c)] = (x--).also {
-      if (X == it) {
-        rr = r
-        cc = c
-      }
-    }
-    repeat(sz - 2) {
-      val nr = r + it + 1
-      val nc = c
-      a[pos(nr, nc)] = (x--).also {
-        if (X == it) {
-          rr = nr
-          cc = nc
-        }
-      }
-    }
-    repeat(sz - 1) {
-      val nr = r + sz - 1
-      val nc = c + it
-      a[pos(nr, nc)] = (x--).also {
-        if (X == it) {
-          rr = nr
-          cc = nc
-        }
-      }
-    }
-    repeat(sz - 1) {
-      val nr = r + sz - 1 - it
-      val nc = c + sz - 1
-      a[pos(nr, nc)] = (x--).also {
-        if (X == it) {
-          rr = nr
-          cc = nc
-        }
-      }
-    }
-    repeat(sz - 1) {
-      val nr = r
-      val nc = c + sz - 1 - it
-      a[pos(nr, nc)] = (x--).also {
-        if (X == it) {
-          rr = nr
-          cc = nc
-        }
-      }
-    }
+    a[r * N + c] = x--
+    repeat(sz - 2) { a[(r + it + 1) * N + c] = x-- }
+    repeat(sz - 1) { a[(r + sz - 1) * N + (c + it)] = x-- }
+    repeat(sz - 1) { a[(r + sz - 1 - it) * N + (c + sz - 1)] = x-- }
+    repeat(sz - 1) { a[r * N + (c + sz - 1 - it)] = x-- }
     sz -= 2
   }
 
-  repeat(N) { r -> repeat(N) { c -> w(a[r * N + c], c == N - 1) } }
-  w(rr + 1, false)
-  w(cc + 1, false)
+  var rr = 0
+  var cc = 0
+  repeat(N) { r ->
+    repeat(N) { c ->
+      w(a[r * N + c].also {
+        if (it == X) {
+          rr = r + 1
+          cc = c + 1
+        }
+      })
+    }
+    O.write(10)
+  }
+  
+  w(rr)
+  w(cc)
   O.flush()
 }
