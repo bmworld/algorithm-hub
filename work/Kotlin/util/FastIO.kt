@@ -32,7 +32,10 @@ fun i(): Int {
 const val WS = 10
 val WB = ByteArray(WS)
 fun w(n: Int) {
-  var x = if (n < 0) n else -n
+  var x = if (n < 0) {
+    O.write(45)
+    n
+  } else -n
   var pos = WS - 1
   do {
     WB[pos--] = (48 - x % 10).toByte()
