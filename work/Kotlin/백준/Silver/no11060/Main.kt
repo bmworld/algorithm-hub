@@ -33,6 +33,7 @@ fun main() {
   val INF = N
   val a = IntArray(N) { i() }
   val dp = IntArray(N) { INF }
+  dp[0] = 0
 
   val q = IntArray(N)
   var qh = 0
