@@ -26,13 +26,13 @@ fun i(): Int {
   return x
 }
 
+const val IMPOSSIBLE = -1
 fun main() {
   val N = i()
   val end = N - 1
   val INF = N
   val a = IntArray(N) { i() }
   val dp = IntArray(N) { INF }
-  dp[0] = 0
 
   val q = IntArray(N)
   var qh = 0
@@ -56,5 +56,6 @@ fun main() {
     }
   }
 
-  print(dp[end])
+  val ans = dp[end]
+  print(if (ans == INF) IMPOSSIBLE else ans)
 }
