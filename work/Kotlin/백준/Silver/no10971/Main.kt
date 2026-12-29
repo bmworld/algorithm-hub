@@ -42,6 +42,7 @@ fun main() {
   val q = PriorityQueue<Long>()
   q.add(flag.toLong())
 
+  var ans = Long.MAX_VALUE
   while (q.isNotEmpty()) {
     val cxf = q.poll()
     val c = cxf / COST_SEP
@@ -51,8 +52,7 @@ fun main() {
     if (cnds == 0) {
       val cost = costs[pos(fr, 0)]
       if (cost > 0) {
-        print(c + cost)
-        return
+        ans = minOf(ans, c + cost)
       }
     }
 
@@ -71,5 +71,17 @@ fun main() {
     }
   }
 
-  print(IMPOSSIBLE)
+  print(ans)
 }
+
+/**
+[I]
+3
+0 6 4
+0 0 6
+2 3 0
+
+
+[O]
+7
+ */
