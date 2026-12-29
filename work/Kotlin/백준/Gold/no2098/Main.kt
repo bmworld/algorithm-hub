@@ -25,7 +25,7 @@ fun i(): Int {
   return x
 }
 
-const val EMPTY = -1
+const val EMPTY = 0
 const val MAX_N = 16
 const val MAX_C = 1_000_000
 const val INF = MAX_C * MAX_N + 1
@@ -33,11 +33,11 @@ const val INF = MAX_C * MAX_N + 1
 fun main() {
   val N = i()
   val end = 0
-  val C = (1 shl N) - 1
   val cost = IntArray(N * N) { i() }
-  val mem = IntArray(N * C) { EMPTY }
+  val flag = 1 shl N - 1
+  val mem = IntArray(N * flag)
   fun pos(fr: Int, to: Int): Int = fr * N + to
-  fun memoPos(fr: Int, f: Int): Int = fr * C + f
+  fun memoPos(fr: Int, f: Int): Int = fr * flag + f
 
   fun travel(fr: Int, f: Int): Int {
     val i = memoPos(fr, f)
@@ -50,17 +50,17 @@ fun main() {
     } else {
       var rmn = f
       while (rmn > 0) {
-        val to = rmn.countTrailingZeroBits()
-        val used = 1 shl to
+        val zbCnt = rmn.countTrailingZeroBits()
+        val to = zbCnt + 1
+        val used = 1 shl zbCnt
         rmn = rmn xor used
         val c = cost[pos(fr, to)]
         if (c != 0) best = minOf(best, c + travel(to, f xor used))
       }
     }
-
     mem[i] = best
     return best
   }
-
-  println(travel(0, C - 1))
+  
+  println(travel(0, flag - 1))
 }
