@@ -3,7 +3,7 @@ package 백준.Gold.no16991
 import java.io.BufferedInputStream
 import kotlin.math.sqrt
 
-const val IBS = 1 shl 7
+const val IBS = 1 shl 8
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -66,18 +66,15 @@ fun main() {
     if (mem[i] != EMPTY) return mem[i]
 
     var best = INF
-    if (f == end) {
-      val c = cost[pos(fr, end)]
-      if (c > 0) best = c
-    } else {
+    if (f == end) best = cost[pos(fr, end)]
+    else {
       var rmn = f
       while (rmn > 0) {
         val zbCnt = rmn.countTrailingZeroBits()
         val to = zbCnt + 1
         val used = 1 shl zbCnt
         rmn = rmn xor used
-        val c = cost[pos(fr, to)]
-        if (c > 0) best = minOf(best, c + travel(to, f xor used))
+        best = minOf(best, cost[pos(fr, to)] + travel(to, f xor used))
       }
     }
     mem[i] = best
