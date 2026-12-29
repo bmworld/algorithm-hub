@@ -25,36 +25,42 @@ fun i(): Int {
   return x
 }
 
-const val INF = 1_000_000 + 1
+const val EMPTY = -1
+const val MAX_N = 16
+const val MAX_C = 1_000_000
+const val INF = MAX_C * MAX_N + 1
+
 fun main() {
   val N = i()
   val end = 0
-  val FLAG = (1 shl N) - 1
-  val costs = IntArray(N * N) { i() }
-  val mem = IntArray(N * FLAG) { INF }
+  val C = (1 shl N) - 1
+  val cost = IntArray(N * N) { i() }
+  val mem = IntArray(N * C) { EMPTY }
   fun pos(fr: Int, to: Int): Int = fr * N + to
-  fun memoPos(fr: Int, f: Int): Int = fr * FLAG + f
+  fun memoPos(fr: Int, f: Int): Int = fr * C + f
 
   fun travel(fr: Int, f: Int): Int {
     val i = memoPos(fr, f)
-    if (mem[i] != INF) return mem[i]
+    if (mem[i] != EMPTY) return mem[i]
+
+    var best = INF
     if (f == end) {
-      val c = costs[pos(fr, f)]
-      return if (c == 0) INF else c.also { mem[i] = it }
+      val c = cost[pos(fr, end)]
+      if (c != 0) best = c
+    } else {
+      var rmn = f
+      while (rmn > 0) {
+        val to = rmn.countTrailingZeroBits()
+        val used = 1 shl to
+        rmn = rmn xor used
+        val c = cost[pos(fr, to)]
+        if (c != 0) best = minOf(best, c + travel(to, f xor used))
+      }
     }
 
-    var rmn = f
-    while (rmn > 0) {
-      val to = rmn.countTrailingZeroBits()
-      val used = 1 shl to
-      rmn = rmn xor used
-      val c = costs[pos(fr, to)]
-      if (c == 0) continue
-      mem[i] = minOf(mem[i], c + travel(to, f xor used))
-    }
-
-    return mem[i]
+    mem[i] = best
+    return best
   }
 
-  println(travel(0, FLAG - 1))
+  println(travel(0, C - 1))
 }
