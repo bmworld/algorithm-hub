@@ -48,17 +48,24 @@ fun main() {
     val xf = (cxf % COST_SEP).toInt()
     val fr = xf / CITY_SEP
     val cnds = xf % CITY_SEP
-
     if (cnds == 0) {
-      print(c + costs[pos(fr, 0)])
-      return
+      val cost = costs[pos(fr, 0)]
+      if (cost > 0) {
+        print(c + cost)
+        return
+      }
     }
 
     var rmn = cnds
     while (rmn > 0) {
       val to = rmn.countTrailingZeroBits()
       val f = 1 shl to
-      q.add((c + costs[pos(fr, to)]) * COST_SEP + to * CITY_SEP + (cnds xor f))
+      val cost = costs[pos(fr, to)]
+      if (cost > 0) {
+        val nc = c + cost
+        val nf = cnds xor f
+        q.add(nc * COST_SEP + to * CITY_SEP + nf)
+      }
 
       rmn = rmn xor f
     }
