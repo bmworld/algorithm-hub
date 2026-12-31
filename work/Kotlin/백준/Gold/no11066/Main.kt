@@ -49,6 +49,7 @@ const val MAX_N = 500
 const val INF = Int.MAX_VALUE
 fun main() {
   val a = IntArray(1 + MAX_N)
+
   repeat(i()) {
     val N = i()
     val sz = N * (N + 1) / 2
@@ -57,47 +58,52 @@ fun main() {
     fun pos(base: Int, offset: Int): Int = base + offset
 
     repeat(N) { r ->
-      a[r + 1] = a[r] + i()
+      val f = a[r] + i()
+      a[r + 1] = f
       cs[pos(bases[r], 0)] = 0
-    }
-    repeat(N - 1) { r ->
-      val rng = pos(bases[r], 1)
-      cs[rng] = a[r + 2] - a[r]
+
+      if (r < 1) return@repeat
+      val prv1 = bases[r - 1]
+      cs[pos(prv1, 1)] = f - a[r - 1]
+
+      if (r < 2) return@repeat
+      val prv2 = bases[r - 2]
+      cs[pos(prv2, 2)] = f - a[r - 2] + minOf(cs[pos(prv2, 1)], cs[pos(prv1, 1)])
     }
 
-    fun getMergeCost(l: Int, r: Int): Int {
-      val offset = r - l
-      if (offset <= 0) return 0
-      val base = bases[l]
-      val rng = pos(base, offset)
-      var bestC = cs[rng]
-      if (bestC != INF) return bestC
-      val f = a[r + 1] - a[l]
-      when (offset) {
-        2 -> bestC = minOf(f + cs[pos(bases[l + 1], 1)], f + cs[pos(base, 1)])
-        else -> for (m in l + 1..r) {
-          val c = f + getMergeCost(l, m - 1) + getMergeCost(m, r)
-          if (c < bestC) bestC = c
+    repeat(N - 3) {
+      val offset = it + 3
+      repeat(N - offset) { l ->
+        val r = l + offset
+        val f = a[r + 1] - a[l]
+        val base = bases[l]
+        val rng = pos(base, offset)
+        var best = INF
+        for (m in l + 1..r) {
+          val c1 = cs[pos(base, m - 1 - l)]
+          val c2 = cs[pos(bases[m], r - m)]
+          val c = f + c1 + c2
+          if (c < best) best = c
         }
+        cs[rng] = best
       }
-
-      cs[rng] = bestC
-      return bestC
     }
-
-    w(getMergeCost(0, N - 1))
+    w(cs[pos(bases[0], N - 1)])
   }
-
   O.flush()
 }
 
 // ---------------------------------------------------------------------
-//println("a= ${a.copyOf(N).contentToString()}")
-//repeat(N) { l ->
-//  repeat(N - l) { j ->
-//    val r = l + j
-//    val rng = pos(bases[l], r - l)
-//    println("[$l,$r] = ${cs[rng]} (${fSz[rng]})")
+// println("[offset=$offset][$l~$r]")
+// println("-> $f + [ $l~${m - 1}] $c1 + [$m~${r - m}] $c2")
+//
+//  println("a= ${a.copyOf(N).contentToString()}")
+//  repeat(N) { l ->
+//    repeat(N - l) { j ->
+//      val r = l + j
+//      val rng = pos(bases[l], r - l)
+//      println("[$l,$r] = ${cs[rng]}")
+//    }
 //  }
 //}
 // ---------------------------------------------------------------------
