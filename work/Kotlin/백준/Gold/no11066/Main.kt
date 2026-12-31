@@ -44,62 +44,77 @@ fun w(n: Int) {
   O.write(WB, ++pos, WS - pos + 1)
 }
 
-
 const val INF = Int.MAX_VALUE
 fun main() {
   val a = IntArray(1 + 500)
-
   repeat(i()) {
     val N = i()
     val sz = N * (N + 1) / 2
-    val costs = IntArray(sz) { INF }
+    val mPos = IntArray(sz)
+    val costs = IntArray(sz)
     val bases = IntArray(N) { r -> sz - (N - r) * (N - r + 1) / 2 }
+    fun pos(base: Int, offset: Int): Int = base + offset
 
-    repeat(N) { r ->
-      val f = a[r] + i()
-      a[r + 1] = f
-      costs[bases[r] + 0] = 0
+    repeat(N) { i ->
+      val f = a[i] + i()
+      a[i + 1] = f
 
-      if (r < 1) return@repeat
-      val prv1 = bases[r - 1]
-      costs[prv1 + 1] = f - a[r - 1]
+      if (i < 1) return@repeat
+      val prv1 = bases[i - 1]
+      costs[pos(prv1, 1)] = f - a[i - 1]
 
-      if (r < 2) return@repeat
-      val prv2 = bases[r - 2]
-      costs[prv2 + 2] = f - a[r - 2] + minOf(costs[prv2 + 1], costs[prv1 + 1])
+      if (i < 2) return@repeat
+      val prv2 = bases[i - 2]
+      val lc = costs[pos(prv2, 1)]
+      val rc = costs[pos(prv1, 1)]
+
+      if (lc < rc) {
+        mPos[pos(prv2, 2)] = i
+        costs[pos(prv2, 2)] = lc + (f - a[i - 2])
+      } else {
+        mPos[pos(prv2, 2)] = i - 1
+        costs[pos(prv2, 2)] = rc + (f - a[i - 2])
+      }
     }
 
     repeat(N - 3) { i ->
       val offset = i + 3
       repeat(N - offset) { l ->
         val r = l + offset
-        val base = bases[l]
-        val rng = base + offset
-        var best = INF
-        repeat(r - l) { j ->
-          val m = l + (j + 1)
-          val c = costs[base + (m - 1 - l)] + costs[bases[m] + (r - m)]
-          if (c < best) best = c
+        val lBase = bases[l]
+        val lm = mPos[pos(lBase, offset - 1)]
+        val rm = mPos[pos(bases[l + 1], offset - 1)]
+
+        var bestC = INF
+        var bestM = -1
+        repeat(rm - lm + 1) { j ->
+          val m = lm + j
+          val c = costs[pos(lBase, (m - 1) - l)] + costs[pos(bases[m], r - m)]
+          if (c < bestC) {
+            bestC = c
+            bestM = m
+          }
         }
-        costs[rng] = best + a[r + 1] - a[l]
+
+        mPos[pos(lBase, offset)] = bestM
+        costs[pos(lBase, offset)] = bestC + (a[r + 1] - a[l])
       }
     }
     w(costs[bases[0] + (N - 1)])
   }
+
   O.flush()
 }
 
 // ---------------------------------------------------------------------
-// println("[offset=$offset][$l~$r]")
-// println("-> $f + [ $l~${m - 1}] $c1 + [$m~${r - m}] $c2")
-//
-//  println("a= ${a.copyOf(N).contentToString()}")
-//  repeat(N) { l ->
-//    repeat(N - l) { j ->
-//      val r = l + j
-//      val rng = pos(bases[l], r - l)
-//      println("[$l,$r] = ${cs[rng]}")
+//    println("[$l~$r: $offset] c=$c (m=$m -> mBase = $mBase)  vs $bestC ($bestM)")
+//    println("a= ${a.copyOf(N + 1).contentToString()}")
+//    repeat(N) { l ->
+//      repeat(N - l) { j ->
+//        val r = l + j
+//        val rng = pos(bases[l], r - l)
+//        println("[$l,$r] = ${costs[rng]} (m=${mPos[rng]}")
+//      }
 //    }
-//  }
-//}
+
 // ---------------------------------------------------------------------
