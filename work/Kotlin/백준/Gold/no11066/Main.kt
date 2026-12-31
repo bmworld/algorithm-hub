@@ -27,59 +27,53 @@ fun i(): Int {
 }
 
 const val INF = Int.MAX_VALUE
-const val MAX_N = 500
-const val SZ = MAX_N * MAX_N
+const val C = 500
+const val SZ = C * C
 fun main() {
-  val a = IntArray(1 + MAX_N)
+  val a = IntArray(1 + C)
   val mPos = IntArray(SZ)
   val costs = IntArray(SZ)
 
   repeat(i()) {
     val N = i()
     repeat(N) { i ->
-      val f = a[i] + i()
+      val acc = a[i]
+      val cur = i()
+      val f = acc + cur
       a[i + 1] = f
+      val p0 = i * C
+      costs[p0] = 0
+      mPos[p0] = i
 
       if (i < 1) return@repeat
-      costs[(i - 1) * MAX_N + 1] = f - a[i - 1]
-
-      if (i < 2) return@repeat
-      val lc = costs[(i - 2) * MAX_N + 1]
-      val rc = costs[(i - 1) * MAX_N + 1]
-
-      if (lc < rc) {
-        mPos[(i - 2) * MAX_N + 2] = i
-        costs[(i - 2) * MAX_N + 2] = lc + (f - a[i - 2])
-      } else {
-        mPos[(i - 2) * MAX_N + 2] = i - 1
-        costs[(i - 2) * MAX_N + 2] = rc + (f - a[i - 2])
-      }
+      val p1 = (i - 1) * C + 1
+      costs[p1] = f - a[i - 1]
+      mPos[p1] = i
     }
 
-    repeat(N - 3) { i ->
-      val offset = i + 3
+    repeat(N - 2) { i ->
+      val offset = i + 2
       repeat(N - offset) { l ->
         val r = l + offset
-        val lm = mPos[l * MAX_N + (offset - 1)]
-        val rm = mPos[(l + 1) * MAX_N + (offset - 1)]
-
+        val lm = mPos[l * C + (offset - 1)]
+        val rm = mPos[(l + 1) * C + (offset - 1)]
         var bestC = INF
         var bestM = -1
         repeat(rm - lm + 1) { j ->
           val m = lm + j
-          val c = costs[l * MAX_N + ((m - 1) - l)] + costs[m * MAX_N + (r - m)]
+          val c = costs[l * C + ((m - 1) - l)] + costs[m * C + (r - m)]
           if (c < bestC) {
             bestC = c
             bestM = m
           }
         }
 
-        mPos[l * MAX_N + offset] = bestM
-        costs[l * MAX_N + offset] = bestC + (a[r + 1] - a[l])
+        mPos[l * C + offset] = bestM
+        costs[l * C + offset] = bestC + (a[r + 1] - a[l])
       }
     }
 
-    println(costs[0 * MAX_N + (N - 1)])
+    println(costs[N - 1])
   }
 }
 
