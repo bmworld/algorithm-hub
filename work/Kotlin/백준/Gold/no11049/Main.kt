@@ -30,24 +30,23 @@ fun main() {
   val N = i()
   val a = IntArray(1 + N)
   val dp = IntArray(N * N)
-  fun pos(r: Int, c: Int): Int = r * N + c
   a[0] = i()
   a[1] = i()
-  repeat(N - 1) { i -> i(); dp[pos(i, i + 1)] = a[i] * a[i + 1] * i().also { a[i + 2] = it } }
-
-  repeat(N - 2) { i ->
-    val o = 2 + i
+  repeat(N - 1) { i -> i(); a[i + 2] = i() }
+  repeat(N - 1) { i ->
+    val o = 1 + i
     repeat(N - o) { l ->
       val r = l + o
+      val base = l * N
       val htx = a[l] * a[r + 1]
+
       var best = Int.MAX_VALUE
       repeat(r - l) { j ->
         val m = l + 1 + j
-        val mx = a[m]
-        val comp = dp[pos(l, m - 1)] + dp[pos(m, r)] + htx * mx
+        val comp = htx * a[m] + dp[base + (m - 1)] + dp[m * N + r]
         if (comp < best) best = comp
       }
-      dp[pos(l, r)] = best
+      dp[base + r] = best
     }
   }
 
@@ -66,6 +65,7 @@ fun main() {
  */
 
 // ---------------------------------------------------------------------
+//      println("[$l~$r][o=$o] $best")
 //repeat(N) { r ->
 //  repeat(N) { c ->
 //    println("[$r,$c] = ${dp[pos(r, c)]}")
