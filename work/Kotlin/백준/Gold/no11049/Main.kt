@@ -28,34 +28,47 @@ fun i(): Int {
 
 fun main() {
   val N = i()
-  var rmn = 1 + N
-  val a = IntArray(rmn)
+  val a = IntArray(1 + N)
+  val dp = IntArray(N * N)
+  fun pos(r: Int, c: Int): Int = r * N + c
   a[0] = i()
   a[1] = i()
-  repeat(N - 1) { i -> i(); a[i + 2] = i() }
+  repeat(N - 1) { i -> i(); dp[pos(i, i + 1)] = a[i] * a[i + 1] * i().also { a[i + 2] = it } }
 
-  var ans = 0
-  while (rmn > 2) {
-    var best = Int.MAX_VALUE
-    var t = 1
-    var l = a[0]
-    var m = a[t]
-    repeat(rmn - 2) {
-      val i = it + 2
-      val r = a[i]
-      val x = l * m * r
-      if (x < best) {
-        best = x
-        t = i - 1
+  repeat(N - 2) { i ->
+    val o = 2 + i
+    repeat(N - o) { l ->
+      val r = l + o
+      val htx = a[l] * a[r + 1]
+      var best = Int.MAX_VALUE
+      repeat(r - l) { j ->
+        val m = l + 1 + j
+        val mx = a[m]
+        val comp = dp[pos(l, m - 1)] + dp[pos(m, r)] + htx * mx
+        if (comp < best) best = comp
       }
-      l = m
-      m = r
+      dp[pos(l, r)] = best
     }
-
-    System.arraycopy(a, t + 1, a, t, rmn - (t + 1))
-    ans += best
-    rmn--
   }
 
-  print(ans)
+  print(dp[N - 1])
 }
+
+/**
+[I]
+4
+92 89
+89 3
+3 70
+70 65
+[O]
+56154
+ */
+
+// ---------------------------------------------------------------------
+//repeat(N) { r ->
+//  repeat(N) { c ->
+//    println("[$r,$c] = ${dp[pos(r, c)]}")
+//  }
+//}
+// ---------------------------------------------------------------------
