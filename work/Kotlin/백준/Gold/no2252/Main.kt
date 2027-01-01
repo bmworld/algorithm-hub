@@ -3,7 +3,7 @@ package 백준.Gold.no2252
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 22
+const val IBS = 1 shl 23
 const val OBS = 1 shl 17
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -47,7 +47,7 @@ fun main() {
   val N = i()
   val M = i()
   val eHead = IntArray(1 + N) { EMPTY }
-  val eNext = IntArray(M) { EMPTY }
+  val eNext = IntArray(M)
   val eDstn = IntArray(M)
   val pCnt = IntArray(1 + N)
 
@@ -58,8 +58,8 @@ fun main() {
 
     val h = eHead[p]
     eHead[p] = e
-    if (h != EMPTY) eNext[e] = h
     eDstn[e] = c
+    eNext[e] = if (h != EMPTY) h else EMPTY
   }
 
   val q = IntArray(N)
