@@ -42,23 +42,21 @@ fun w(n: Int) {
 }
 
 const val EMPTY = -1
-const val ORPHANT = 0
 fun main() {
   val N = i()
   val M = i()
   val eHead = IntArray(1 + N) { EMPTY }
   val eNext = IntArray(M)
   val eDstn = IntArray(M)
-  val ch = BooleanArray(1 + N)
-  val pCnt = IntArray(1 + N)
-  val cCnt = IntArray(1 + N)
+  val solved = BooleanArray(1 + N)
+  val changed = BooleanArray(1 + N)
+  val subPrblms = IntArray(1 + N)
 
   repeat(M) { e ->
     val p = i()
     val c = i()
-    if (p < c) return@repeat
-    cCnt[p]++
-    pCnt[c]++
+    subPrblms[p]++
+    changed[c] = true
 
     val h = eHead[p]
     eHead[p] = e
@@ -67,40 +65,36 @@ fun main() {
   }
 
   val sorter = MergeSorter(N)
-  fun dfs(p: Int) {
-    if (ch[p]) return
-    ch[p] = true
+  fun solve(p: Int) {
+    if (solved[p]) return
+    solved[p] = true
     w(p)
-    val sz = cCnt[p]
-    if (sz == 0) return
+    val cnt = subPrblms[p]
+    if (cnt == 0) return
 
-    val cnds = IntArray(sz)
-    var cnt = 0
+    val prblms = IntArray(cnt)
+    var unsolved = 0
     var e = eHead[p]
+    var minC = N
+    var maxC = 0
     while (e != EMPTY) {
       val c = eDstn[e]
-      if (!ch[c]) cnds[cnt++] = c
+      if (!solved[c]) prblms[unsolved++] = c.also {
+        if (it > maxC) maxC = it
+        if (it < minC) minC = it
+      }
       e = eNext[e]
     }
 
-    if (cnt > 0) {
-      sorter.sort(cnds, 0, cnt - 1)
-      repeat(cnt) { i -> dfs(cnds[i]) }
-    }
+    repeat(minC - p) { solve(p + it + 1) }
+    sorter.sort(prblms, 0, unsolved - 1)
+    repeat(unsolved) { solve(prblms[it]) }
   }
 
-  val cnds = IntArray(N)
-  var ci = 0
   repeat(N) {
     val x = it + 1
-    if (pCnt[x] != ORPHANT) return@repeat
-    if (cCnt[x] == 0) {
-      w(x)
-      ch[x] = true
-    } else cnds[ci++] = x
+    if (!changed[x]) solve(x)
   }
-
-  repeat(ci) { dfs(cnds[it]) }
 
   O.flush()
 }
@@ -148,11 +142,19 @@ class MergeSorter(bufferSz: Int) {
 1 4
 1 3
 [O]
-3 4 6 1 2 8 7 9 5
+6 1 2 3 4 5 7 8 9
 
 [I]
-3 1
-1 3
+9 2
+5 2
+2 4
 [O]
-1 2 3
+1 3 5 2 4 6 7 8 9
+
+[I]
+4 2
+2 1
+1 4
+[O]
+2 1 3 4
  */
