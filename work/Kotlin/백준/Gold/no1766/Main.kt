@@ -3,7 +3,7 @@ package 백준.Gold.no1766
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 23
+const val IBS = 1 shl 22
 const val OBS = 1 shl 17
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -48,102 +48,83 @@ fun main() {
   val eHead = IntArray(1 + N) { EMPTY }
   val eNext = IntArray(M)
   val eDstn = IntArray(M)
-  val solved = BooleanArray(1 + N)
-  val changed = BooleanArray(1 + N)
-  val subPrblms = IntArray(1 + N)
+  val pCnt = IntArray(1 + N)
 
   repeat(M) { e ->
     val p = i()
     val c = i()
-    subPrblms[p]++
-    changed[c] = true
-
+    pCnt[c]++
     val h = eHead[p]
     eHead[p] = e
     eDstn[e] = c
     eNext[e] = if (h != EMPTY) h else EMPTY
   }
 
-  val sorter = MergeSorter(N)
-  fun solve(p: Int) {
-    if (solved[p]) return
-    solved[p] = true
-    w(p)
-    val cnt = subPrblms[p]
-    if (cnt == 0) return
-
-    val prblms = IntArray(cnt)
-    var unsolved = 0
-    var e = eHead[p]
-    var minC = N
-    var maxC = 0
-    while (e != EMPTY) {
-      val c = eDstn[e]
-      if (!solved[c]) prblms[unsolved++] = c.also {
-        if (it > maxC) maxC = it
-        if (it < minC) minC = it
-      }
-      e = eNext[e]
-    }
-
-    repeat(minC - p) { solve(p + it + 1) }
-    sorter.sort(prblms, 0, unsolved - 1)
-    repeat(unsolved) { solve(prblms[it]) }
+  val h = MinHeap(N)
+  repeat(N) { i ->
+    val p = i + 1
+    if (pCnt[p] == 0) h.push(p)
   }
 
-  repeat(N) {
-    val x = it + 1
-    if (!changed[x]) solve(x)
+  while (h.isNotEmpty()) {
+    val p = h.pop()
+    w(p)
+
+    var e = eHead[p]
+    while (e != EMPTY) {
+      val c = eDstn[e]
+      if (--pCnt[c] == 0) h.push(c)
+      e = eNext[e]
+    }
   }
 
   O.flush()
 }
 
-class MergeSorter(bufferSz: Int) {
+class MinHeap(size: Int) {
 
-  private val t = IntArray(bufferSz)
-  fun sort(a: IntArray, l: Int = 0, r: Int = a.lastIndex) {
-    sortRange(l, r, a)
+  val heap = IntArray(size + 1)
+  val root = 1
+  var len = 0
+
+  fun isNotEmpty() = len > 0
+
+  fun push(v: Int) {
+    var ci = ++len
+    heap[len] = v
+    while (ci > root) {
+      val pi = ci shr 1
+      val p = heap[pi]
+      val c = heap[ci]
+      if (p > c) {
+        heap[pi] = c
+        heap[ci] = p
+        ci = pi
+      } else break
+    }
   }
 
-  private fun merge(l: Int, r: Int, end: Int, a: IntArray) {
-    var li = l
-    var ri = r + 1
-    var ti = 0
+  fun pop(): Int {
+    if (len == 0) return 0
+    val v = heap[root]
+    val x = heap[len--]
 
-    while (li <= r && ri <= end)
-      t[ti++] = if (a[li] <= a[ri]) a[li++] else a[ri++]
-
-    while (li <= r) t[ti++] = a[li++]
-    while (ri <= end) t[ti++] = a[ri++]
-
-    System.arraycopy(t, 0, a, l, ti)
-  }
-
-  private fun sortRange(l: Int, r: Int, a: IntArray) {
-    if (l >= r) return
-    val m = (l + r) / 2
-    sortRange(l, m, a)
-    sortRange(m + 1, r, a)
-    merge(l, m, r, a)
+    var pi = root
+    var ci = root shl 1
+    while (ci <= len) {
+      val ri = ci + 1
+      if (ri <= len && heap[ri] < heap[ci]) ci++
+      if (heap[ci] >= x) break
+      heap[pi] = heap[ci]
+      pi = ci
+      ci = pi shl 1
+    }
+    heap[pi] = x
+    return v
   }
 }
 
 /**
-[I]
-9 9
-9 5
-6 7
-6 2
-8 7
-2 4
-6 1
-1 5
-1 4
-1 3
-[O]
-6 1 2 3 4 5 7 8 9
-
 [I]
 9 2
 5 2
@@ -157,4 +138,11 @@ class MergeSorter(bufferSz: Int) {
 1 4
 [O]
 2 1 3 4
+
+[I]
+6 2
+6 4
+2 5
+[O]
+1 2 3 5 6 4
  */
