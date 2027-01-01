@@ -3,8 +3,8 @@ package 백준.Gold.no2252
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 22
-const val OBS = 1 shl 18
+const val IBS = 1 shl 21
+const val OBS = 1 shl 17
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
@@ -44,45 +44,29 @@ fun w(n: Int) {
 const val ORPHANT = 0
 fun main() {
   val N = i()
-  val ps = IntArray(1 + N)
   val cs = Array(1 + N) { mutableListOf<Int>() }
   val pCnt = IntArray(1 + N)
-  val used = BooleanArray(1 + N)
 
   repeat(i()) {
-    val c = i()
     val p = i()
-    ps[c] = p
+    val c = i()
     pCnt[c]++
     cs[p].add(c)
   }
-
-  val ans = IntArray(N)
-  var i = 0
 
   val q = IntArray(N)
   var qh = 0
   var qt = 0
   repeat(N) {
-    val c = it + 1
-    if (pCnt[c] == ORPHANT) {
-      used[c] = true
-      q[qt++] = c
-      ans[i++] = c
-    }
+    val x = it + 1
+    if (pCnt[x] == ORPHANT) q[qt++] = x.also { w(it) }
   }
 
   while (qh < qt) {
     val p = q[qh++]
-    for (c in cs[p]) {
-      if (--pCnt[c] == ORPHANT && !used[c]) {
-        used[c] = true
-        q[qt++] = c
-        ans[i++] = c
-      }
-    }
+    for (c in cs[p])
+      if (--pCnt[c] == ORPHANT) q[qt++] = c.also { w(it) }
   }
 
-  repeat(N) { w(ans[N - (it + 1)]) }
   O.flush()
 }
