@@ -27,14 +27,15 @@ fun i(): Int {
 }
 
 const val EMPTY = -1
+const val MAX_K = 100
 fun main() {
   val N = i()
   val C = 1 + N
   val rmns = IntArray(C)
   val times = IntArray(C)
   val eHead = IntArray(C) { EMPTY }
-  val eNext = IntArray(N * (N - 1) / 2)
-  val eDstn = IntArray(N * (N - 1) / 2)
+  val eNext = IntArray(N * MAX_K)
+  val eDstn = IntArray(N * MAX_K)
 
   var e = 0
   repeat(N) { i ->
