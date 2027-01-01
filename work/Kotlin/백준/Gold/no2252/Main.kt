@@ -3,7 +3,7 @@ package 백준.Gold.no2252
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 
-const val IBS = 1 shl 21
+const val IBS = 1 shl 22
 const val OBS = 1 shl 17
 val O = BufferedOutputStream(System.`out`, OBS)
 val I = BufferedInputStream(System.`in`)
@@ -41,17 +41,25 @@ fun w(n: Int) {
   O.write(WB, ++pos, WS - pos + 1)
 }
 
+const val EMPTY = -1
 const val ORPHANT = 0
 fun main() {
   val N = i()
-  val cs = Array(1 + N) { mutableListOf<Int>() }
+  val M = i()
+  val eHead = IntArray(1 + N) { EMPTY }
+  val eNext = IntArray(M) { EMPTY }
+  val eDstn = IntArray(M)
   val pCnt = IntArray(1 + N)
 
-  repeat(i()) {
+  repeat(M) { e ->
     val p = i()
     val c = i()
     pCnt[c]++
-    cs[p].add(c)
+
+    val h = eHead[p]
+    eHead[p] = e
+    if (h != EMPTY) eNext[e] = h
+    eDstn[e] = c
   }
 
   val q = IntArray(N)
@@ -64,9 +72,29 @@ fun main() {
 
   while (qh < qt) {
     val p = q[qh++]
-    for (c in cs[p])
+    var e = eHead[p]
+    while (e != EMPTY) {
+      val c = eDstn[e]
       if (--pCnt[c] == ORPHANT) q[qt++] = c.also { w(it) }
+      e = eNext[e]
+    }
   }
 
   O.flush()
 }
+
+/**
+[I]
+9 9
+9 5
+6 1
+6 7
+6 2
+8 7
+2 4
+1 5
+1 4
+1 3
+[O]
+6 8 9 2 1 7 3 4 5
+ */
