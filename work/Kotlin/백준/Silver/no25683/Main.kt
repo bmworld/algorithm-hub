@@ -2,7 +2,7 @@ package 백준.Silver.no25683
 
 import java.io.BufferedInputStream
 
-const val IBS = 1 shl 22
+const val IBS = 1 shl 23
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -33,12 +33,16 @@ fun main() {
   a[1] = i()
   repeat(N - 1) { i -> i(); a[i + 2] = i() }
 
-  fun divide(l: Int, r: Int): Long {
-    if (l == r) return 0L
-    val m = (l + r + 1) / 2
-    return a[l] * a[m] * a[r + 1] + divide(l, m - 1) + divide(m, r)
+  var ans = 0L
+  var t = a[N].toLong()
+  var m = a[N - 1].toLong()
+  repeat(N - 1) { i ->
+    val h = a[N - (i + 2)].toLong()
+    ans += h * m * t
+    m = h
   }
-  print(divide(0, N - 1))
+
+  print(ans)
 }
 
 /**
@@ -56,5 +60,15 @@ fun main() {
 6367 5185
 5185 4462
 [O]
-147303537490 (ME: 1274649426)
+147303537490
+
+
+[I]
+4
+3 2
+2 2
+2 2
+2 2
+[O]
+28
  */
