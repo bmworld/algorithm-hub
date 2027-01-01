@@ -2,7 +2,7 @@ package 백준.Gold.no2056
 
 import java.io.BufferedInputStream
 
-const val IBS = 1 shl 23
+const val IBS = 1 shl 22
 val I = BufferedInputStream(System.`in`)
 val IB = ByteArray(IBS)
 var Ii = 0
@@ -55,17 +55,16 @@ fun main() {
   }
 
   val h = MinHeap(N)
-
   repeat(N) { i ->
     val p = i + 1
-    if (rmns[p] == 0) h.push(times[p] * C + p)
+    if (rmns[p] == 0) h.push(times[p].toLong() * C + p)
   }
 
   var ans = 0
   while (h.isNotEmpty()) {
     val tp = h.pop()
     val t = tp / C
-    val p = tp % C
+    val p = (tp % C).toInt()
     var e = eHead[p]
     while (e != EMPTY) {
       val c = eDstn[e]
@@ -73,7 +72,7 @@ fun main() {
       e = eNext[e]
     }
 
-    if (!h.isNotEmpty()) ans = t
+    if (!h.isNotEmpty()) ans = t.toInt()
   }
 
   print(ans)
@@ -81,13 +80,13 @@ fun main() {
 
 class MinHeap(size: Int) {
 
-  val heap = IntArray(size + 1)
+  val heap = LongArray(size + 1)
   val root = 1
   var len = 0
 
   fun isNotEmpty() = len > 0
 
-  fun push(v: Int) {
+  fun push(v: Long) {
     var ci = ++len
     heap[len] = v
     while (ci > root) {
@@ -102,7 +101,7 @@ class MinHeap(size: Int) {
     }
   }
 
-  fun pop(): Int {
+  fun pop(): Long {
     if (len == 0) return 0
     val v = heap[root]
     val x = heap[len--]
